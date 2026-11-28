@@ -1,0 +1,49 @@
+project:
+  name: libras-handshape-mlp
+  random_seed: 42
+
+data:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  # Numero de landmarks de mao do MediaPipe (21 pontos x 3 coordenadas = 63 features)
+  num_landmarks: 21
+  coords_per_landmark: 3
+  # Classes (configuracoes de mao em Libras) - ajustar conforme definicao do grupo
+  classes: []
+
+preprocessing:
+  normalize_relative_to_wrist: true
+  normalize_scale: true
+  drop_duplicates: true
+  min_detection_confidence: 0.7
+
+split:
+  # Divisao agrupada por pessoa para evitar vazamento de dados (requisito IA)
+  group_column: person_id
+  label_column: label
+  val_size: 0.15
+  test_size: 0.15
+  random_seed: 42
+
+model:
+  architecture: mlp
+  hidden_layers: [128, 64]
+  dropout: 0.2
+  activation: relu
+  learning_rate: 0.001
+  batch_size: 32
+  epochs: 100
+  early_stopping_patience: 10
+  artifacts_dir: models/artifacts
+
+evaluation:
+  metrics_dir: reports/metrics
+  figures_dir: reports/figures
+
+service:
+  host: "0.0.0.0"
+  port: 8000
+  model_path: models/artifacts/mlp_model.pt
+  preprocessor_path: models/artifacts/preprocessor.joblib
+  label_encoder_path: models/artifacts/label_encoder.joblib

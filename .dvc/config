@@ -1,0 +1,5 @@
+[core]
+    remote = origin
+['remote "origin"']
+    url = https://dagshub.com/lucasrian030/libras_cm_classifier.dvc
+    auth = basic

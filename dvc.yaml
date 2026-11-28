@@ -1,0 +1,59 @@
+# Pipeline reproduzivel DVC (Engenharia de Sistemas Inteligentes)
+# Execute com: dvc repro
+stages:
+  preprocess:
+    cmd: python -m src.data_pipeline.preprocess
+    deps:
+      - src/data_pipeline/preprocess.py
+      - data/raw
+    params:
+      - configs/params.yaml:
+          - data
+          - preprocessing
+    outs:
+      - data/interim/landmarks_clean.parquet
+
+  split:
+    cmd: python -m src.data_pipeline.split
+    deps:
+      - src/data_pipeline/split.py
+      - data/interim/landmarks_clean.parquet
+    params:
+      - configs/params.yaml:
+          - split
+    outs:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+
+  train:
+    cmd: python -m src.model_pipeline.train
+    deps:
+      - src/model_pipeline/train.py
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+    params:
+      - configs/params.yaml:
+          - model
+    outs:
+      - models/artifacts/mlp_model.pt
+      - models/artifacts/preprocessor.joblib
+      - models/artifacts/label_encoder.joblib
+    metrics:
+      - reports/metrics/train_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m src.model_pipeline.evaluate
+    deps:
+      - src/model_pipeline/evaluate.py
+      - data/processed/test.parquet
+      - models/artifacts/mlp_model.pt
+      - models/artifacts/preprocessor.joblib
+      - models/artifacts/label_encoder.joblib
+    metrics:
+      - reports/metrics/test_metrics.json:
+          cache: false
+    plots:
+      - reports/figures/confusion_matrix.png:
+          cache: false

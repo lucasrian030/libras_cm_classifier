@@ -1,0 +1,50 @@
+[project]
+name = "libras-handshape-mlp"
+version = "0.1.0"
+description = "Classificacao de configuracoes de maos em Libras utilizando landmarks em uma MLP (IA + Engenharia de Sistemas Inteligentes - UFC 2026.2)"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+    "scikit-learn>=1.5.0",
+    "torch>=2.3.0",
+    "joblib>=1.4.0",
+    "mediapipe>=0.10.14",
+    "opencv-python>=4.10.0",
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "requests>=2.32.0",
+    "pyyaml>=6.0.2",
+    "dvc>=3.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.27.0",
+    "ruff>=0.6.0",
+    "jupyter>=1.0.0",
+]
+
+[tool.poetry]
+packages = [{ include = "src" }]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

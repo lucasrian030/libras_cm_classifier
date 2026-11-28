@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Dados e artefatos de modelo (versionados via DVC, nao via Git)
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/*.dvc
+data/interim/*
+!data/interim/.gitkeep
+!data/interim/*.dvc
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/*.dvc
+
+models/artifacts/*
+!models/artifacts/.gitkeep
+!models/artifacts/*.dvc
+
+# Variaveis de ambiente locais
+.env
+
+# Enunciados locais das disciplinas
+Instruções/
+
