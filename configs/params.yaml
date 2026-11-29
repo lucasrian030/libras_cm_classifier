@@ -42,8 +42,23 @@ split:
   group_column: person_id
   label_column: label
   val_size: 0.15
-  test_size: 0.15
+  test_size: 0.20
   random_seed: 42
+
+experiments:
+  hidden_layers_grid:
+    - [128, 64]
+    - [256, 128]
+    - [128, 64, 32]
+  dropout_grid: [0.15, 0.3]
+  learning_rate_grid: [0.001, 0.0005]
+  pca_variance_grid: [null, 0.99, 0.95]
+  augmentation_copies_grid: [0, 2]
+  activation: relu
+  weight_decay: 0.0001
+  batch_size: 32
+  epochs: 80
+  patience: 10
 
 model:
   architecture: mlp
@@ -51,9 +66,12 @@ model:
   dropout: 0.2
   activation: relu
   learning_rate: 0.001
+  weight_decay: 0.0001
   batch_size: 32
   epochs: 100
-  early_stopping_patience: 10
+  early_stopping_patience: 12
+  pca_variance: null
+  augmentation_copies: 2
   artifacts_dir: models/artifacts
 
 evaluation:

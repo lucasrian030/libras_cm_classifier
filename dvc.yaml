@@ -5,7 +5,7 @@ stages:
     cmd: python -m src.data_pipeline.preprocess
     deps:
       - src/data_pipeline/preprocess.py
-      - data/raw
+      - data/raw/landmarks_raw.parquet
     params:
       - configs/params.yaml:
           - data
@@ -22,16 +22,37 @@ stages:
       - configs/params.yaml:
           - split
     outs:
+      - data/processed/train_val.parquet
       - data/processed/train.parquet
       - data/processed/val.parquet
       - data/processed/test.parquet
+    metrics:
+      - reports/metrics/split_summary.json:
+          cache: false
+
+  experiments:
+    cmd: python -m src.model_pipeline.experiments
+    deps:
+      - src/model_pipeline/experiments.py
+      - src/model_pipeline/mlp.py
+      - src/model_pipeline/augmentation.py
+      - data/processed/train_val.parquet
+    params:
+      - configs/params.yaml:
+          - experiments
+    metrics:
+      - reports/metrics/best_hyperparams.json:
+          cache: false
 
   train:
     cmd: python -m src.model_pipeline.train
     deps:
       - src/model_pipeline/train.py
+      - src/model_pipeline/mlp.py
+      - src/model_pipeline/augmentation.py
       - data/processed/train.parquet
       - data/processed/val.parquet
+      - reports/metrics/best_hyperparams.json
     params:
       - configs/params.yaml:
           - model
@@ -41,6 +62,9 @@ stages:
       - models/artifacts/label_encoder.joblib
     metrics:
       - reports/metrics/train_metrics.json:
+          cache: false
+    plots:
+      - reports/figures/training_curves.png:
           cache: false
 
   evaluate:
@@ -56,4 +80,6 @@ stages:
           cache: false
     plots:
       - reports/figures/confusion_matrix.png:
+          cache: false
+      - reports/figures/per_class_f1.png:
           cache: false
