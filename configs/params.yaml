@@ -9,8 +9,20 @@ data:
   # Numero de landmarks de mao do MediaPipe (21 pontos x 3 coordenadas = 63 features)
   num_landmarks: 21
   coords_per_landmark: 3
-  # Classes (configuracoes de mao em Libras) - ajustar conforme definicao do grupo
-  classes: []
+  # Classes (12 configuracoes de maos nao-alfabeticas em Libras - Ferraz, 2019 / Felipe & Monteiro, 2001)
+  classes:
+    - CM_07
+    - CM_14
+    - CM_15
+    - CM_18
+    - CM_27
+    - CM_28
+    - CM_35
+    - CM_36
+    - CM_37
+    - CM_46
+    - CM_63
+    - CM_64
 
 preprocessing:
   normalize_relative_to_wrist: true

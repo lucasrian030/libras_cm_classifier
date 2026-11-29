@@ -1,30 +1,86 @@
 [
   {
-    "id": "CM_EXEMPLO_01",
-    "name": "Mão Aberta (5)",
-    "description": "Palma aberta com todos os cinco dedos estendidos e afastados.",
-    "tip": "Mantenha a mão inteira visível no centro do quadro e faça leves variações de ângulo.",
-    "image": "images/cm_01.png"
+    "id": "CM_07",
+    "name": "CM 7 — Polegar destacado",
+    "description": "Mão fechada com os quatro dedos dobrados na palma e apenas o polegar estendido para o lado.",
+    "tip": "Mantenha o polegar bem afastado e os outros quatro dedos fechados (como um sinal de 'joinha' vertical).",
+    "image": "images/cm_07.jpg"
   },
   {
-    "id": "CM_EXEMPLO_02",
-    "name": "Mão Fechada (S)",
-    "description": "Dedos flexionados na palma com o polegar cruzando sobre os dedos.",
-    "tip": "Deixe o polegar bem visível na frente dos dedos flexionados.",
-    "image": "images/cm_02.png"
+    "id": "CM_14",
+    "name": "CM 14 — Indicador destacado",
+    "description": "Mão fechada com apenas o dedo indicador totalmente estendido para cima e o polegar fechado sobre os demais dedos.",
+    "tip": "Deixe o indicador bem reto para cima e mantenha o polegar dobrado sobre o dedo médio.",
+    "image": "images/cm_14.jpg"
   },
   {
-    "id": "CM_EXEMPLO_03",
-    "name": "Mão em Garra",
-    "description": "Todos os dedos abertos e curvados (semiflexionados), em formato de garra.",
-    "tip": "Evite encostar as pontas dos dedos na palma; mantenha a curvatura clara.",
-    "image": "images/cm_03.png"
+    "id": "CM_15",
+    "name": "CM 15 — Indicador projetado e dobrado",
+    "description": "Mão fechada com o dedo indicador destacado e curvado em gancho, mantendo o polegar fechado sobre os outros dedos.",
+    "tip": "Dobre claramente a ponta do indicador em formato de gancho, sem estender o polegar.",
+    "image": "images/cm_15.jpg"
   },
   {
-    "id": "CM_EXEMPLO_04",
-    "name": "Configuração em L",
-    "description": "Indicador e polegar estendidos formando 90 graus; demais dedos fechados.",
-    "tip": "Mantenha o indicador apontando para cima e o polegar bem estendido para o lado.",
-    "image": "images/cm_04.png"
+    "id": "CM_18",
+    "name": "CM 18 — Indicador dobrado e polegar destacado",
+    "description": "Mão fechada com o dedo indicador curvado em gancho e o polegar destacado/afastado na frente.",
+    "tip": "Deixe tanto a curvatura do indicador quanto o polegar bem visíveis para a câmera.",
+    "image": "images/cm_18.jpg"
+  },
+  {
+    "id": "CM_27",
+    "name": "CM 27 — 'U' com polegar destacado",
+    "description": "Dedos indicador e médio estendidos e unidos (juntos), com o polegar aberto/destacado para o lado.",
+    "tip": "Mantenha indicador e médio bem juntinhos (sem espaço entre eles) e o polegar estendido para o lado.",
+    "image": "images/cm_27.jpg"
+  },
+  {
+    "id": "CM_28",
+    "name": "CM 28 — 'V' com polegar destacado",
+    "description": "Dedos indicador e médio estendidos e afastados em 'V', com o polegar também aberto para o lado.",
+    "tip": "Separe bem o indicador e o médio em 'V' e mantenha o polegar destacado.",
+    "image": "images/cm_28.jpg"
+  },
+  {
+    "id": "CM_35",
+    "name": "CM 35 — Mão aberta com dedo médio dobrado",
+    "description": "Mão aberta com polegar, indicador, anelar e mínimo estendidos, e apenas o dedo médio dobrado para frente.",
+    "tip": "Deixe os quatro outros dedos bem abertos e flexione apenas o dedo médio em direção à câmera/palma.",
+    "image": "images/cm_35.jpg"
+  },
+  {
+    "id": "CM_36",
+    "name": "CM 36 — Indicador, mínimo e polegar destacados",
+    "description": "Dedos médio e anelar dobrados na palma, enquanto indicador, mínimo e polegar ficam estendidos.",
+    "tip": "Deixe o polegar bem aberto para o lado, junto com o indicador e o mínimo estendidos.",
+    "image": "images/cm_36.jpg"
+  },
+  {
+    "id": "CM_37",
+    "name": "CM 37 — Indicador e mínimo destacados",
+    "description": "Mão fechada com apenas os dedos indicador e mínimo estendidos; polegar dobrado sobre médio e anelar.",
+    "tip": "Dobre o polegar por cima dos dedos médio e anelar, deixando só indicador e mínimo estendidos.",
+    "image": "images/cm_37.jpg"
+  },
+  {
+    "id": "CM_46",
+    "name": "CM 46 — Dedos dobrados e entreabertos (garra)",
+    "description": "Todos os cinco dedos afastados e semiflexionados (curvados), em formato de garra.",
+    "tip": "Curvem-se todos os dedos de forma visível, sem fechá-los completamente na palma.",
+    "image": "images/cm_46.jpg"
+  },
+  {
+    "id": "CM_63",
+    "name": "CM 63 — Mão aberta com dedos unidos e polegar destacado",
+    "description": "Os quatro dedos (indicador, médio, anelar e mínimo) estendidos e unidos, com o polegar aberto para o lado.",
+    "tip": "Mantenha os quatro dedos bem colados uns nos outros e o polegar bem afastado para o lado.",
+    "image": "images/cm_63.jpg"
+  },
+  {
+    "id": "CM_64",
+    "name": "CM 64 — Mão aberta com dedos abertos",
+    "description": "Palma aberta com todos os cinco dedos totalmente estendidos e separados entre si.",
+    "tip": "Abra bem todos os cinco dedos, mantendo-os retos e afastados.",
+    "image": "images/cm_64.jpg"
   }
 ]

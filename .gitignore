@@ -46,6 +46,7 @@ models/artifacts/*
 # Variaveis de ambiente locais
 .env
 
-# Enunciados locais das disciplinas
+# Enunciados e referencias locais das disciplinas
 Instruções/
+appendix/
 

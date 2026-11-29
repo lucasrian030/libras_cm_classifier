@@ -3,10 +3,37 @@
 Documento de apoio para a arguição de **ESI** e a apresentação de **IA**.
 
 ## 1. Problema e Originalidade do Dataset
-- **Aplicação**: Classificação de configurações de mãos (CMs) em Libras utilizando coordenadas de landmarks (21 pontos 3D da mão) em uma rede MLP.
-- **Verificação de inexistência de dataset público equivalente**: _(descrever buscas feitas no Kaggle, Hugging Face, UCI e justificativa do recorte próprio de CMs de Libras)_.
+- **Aplicação**: Classificação de **12 Configurações de Mãos (CMs) não-alfabéticas em Libras** utilizando coordenadas de landmarks (21 pontos 3D da mão) em uma rede MLP.
+- **Referência linguística**: Inventário oficial de 64 CMs de **Felipe & Monteiro (2001)**, sistematizado no *Dicionário de Configurações das Mãos em Libras* (**Ferraz, 2019**, Editora UFRB).
+- **Verificação de inexistência de dataset público equivalente**: Datasets públicos disponíveis no Kaggle/GitHub/UCI concentram-se no alfabeto manual (datilologia A–Z, sobretudo ASL ou subconjuntos estáticos do alfabeto em Libras). Nosso recorte **exclui deliberadamente CMs puramente alfabéticas e numéricas**, focando em CMs fonológicas produtivas de Libras que não possuem base pública equivalente em landmarks 3D.
 
-## 2. Protocolo de Coleta e Controles de Qualidade (Web App)
+## 2. Racional do Recorte das 12 Classes (ESI + IA)
+Critérios objetivos adotados para selecionar as 12 CMs:
+1. **Exclusão de datilologia/numerais puros** (originalidade do dataset — requisito IA).
+2. **Alta produtividade lexical** no dicionário de Ferraz (2019) (CMs presentes em grande volume de sinais cotidianos).
+3. **Presença de pares mínimos geométricos** para enriquecer a matriz de confusão e a análise crítica de erros:
+   - `CM_14` vs. `CM_15` vs. `CM_18` (extensão/flexão do indicador e destaque do polegar);
+   - `CM_27` vs. `CM_28` (indicador e médio unidos vs. afastados em "V", com polegar destacado);
+   - `CM_36` vs. `CM_37` (polegar aberto vs. fechado com indicador e mínimo estendidos);
+   - `CM_46` vs. `CM_63` vs. `CM_64` (mão aberta em garra vs. dedos unidos vs. dedos abertos).
+4. **Baixa auto-oclusão severa** na webcam e escopo contido (12 classes × 25 amostras = 300 amostras/voluntário em ~3–4 min), viabilizando coleta com múltiplos voluntários (validação LOSO) e superando com folga o mínimo de 1.000 amostras.
+
+| ID | CM (Ferraz, 2019) | Descrição | Exemplos de sinais em Libras |
+|---|---|---|---|
+| `CM_07` | CM 7 (p. 58) | Mão fechada com polegar destacado | Ônibus, Mulher, Melhor, Mochila |
+| `CM_14` | CM 14 (p. 102) | Mão fechada com indicador destacado | Perguntar, Porque, Dúvida, Proibir |
+| `CM_15` | CM 15 (p. 112) | Mão fechada com indicador projetado e dobrado | Computador, Difícil, Médico, Dente |
+| `CM_18` | CM 18 (p. 129) | Mão fechada com indicador dobrado e polegar destacado | Palavra, Local, Assistir, Inglês |
+| `CM_27` | CM 27 (p. 170) | "U" com polegar destacado | Cavalo, Coelho, Tranquil@, Coisa |
+| `CM_28` | CM 28 (p. 175) | "V" com polegar destacado | Fortaleza, Particular, Chinelo |
+| `CM_35` | CM 35 (p. 209) | Mão aberta com dedo médio dobrado | Fácil, Saúde, Contato, Amanhã |
+| `CM_36` | CM 36 (p. 216) | Indicador, mínimo e polegar destacados | INES, Atrair |
+| `CM_37` | CM 37 (p. 218) | Indicador e mínimo destacados (polegar fechado) | Documento, Banheiro, Cama |
+| `CM_46` | CM 46/47 (p. 264) | Dedos dobrados e entreabertos (garra) | Querer, Árvore, Mundo, Festa |
+| `CM_63` | CM 63 (p. 341) | Mão aberta com dedos unidos e polegar destacado | Casa, Conversar, Amig@, Agora |
+| `CM_64` | CM 64 (p. 350) | Mão aberta com dedos abertos | Calor, Nascer, Desanimad@ |
+
+## 3. Protocolo de Coleta e Controles de Qualidade (Web App)
 - **Equipamento / Extração**: Web App próprio (`collector_app/`) executando MediaPipe Hand Landmarker (1 mão, confiança mínima 50%) 100% no navegador do voluntário, com vídeo espelhado horizontalmente e envio automático para o Supabase.
 - **Controles de qualidade aplicados durante a captura**:
   1. **Moldura central segura**: exige todos os 21 landmarks dentro da região central do quadro (margens de 10% horizontal e 8% vertical) e tamanho mínimo da palma (`scale2d >= 0.08`), evitando distorção de lente nas bordas e mãos muito distantes.
