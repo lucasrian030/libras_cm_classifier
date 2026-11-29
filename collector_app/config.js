@@ -12,8 +12,8 @@ export const APP_CONFIG = {
   // (quebra overfitting de poses congeladas via ciclos de "montar e desmontar")
   SAMPLES_PER_ROUND: 5,
   CAPTURE_INTERVAL_MS: 500,
-  COUNTDOWN_SECONDS: 3,
-  INTER_ROUND_PAUSE_SECONDS: 2,
+  COUNTDOWN_SECONDS: 4,
+  INTER_ROUND_PAUSE_SECONDS: 5,
   MIN_DETECTION_CONFIDENCE: 0.5,
   NUM_HANDS: 1,
 
