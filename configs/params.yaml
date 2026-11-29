@@ -15,8 +15,12 @@ data:
 preprocessing:
   normalize_relative_to_wrist: true
   normalize_scale: true
+  correct_aspect_ratio: true
+  default_aspect_ratio: 1.3333
+  canonicalize_hand_side: true
   drop_duplicates: true
-  min_detection_confidence: 0.7
+  min_detection_confidence: 0.5
+  max_z_depth_ratio: 0.65
 
 split:
   # Divisao agrupada por pessoa para evitar vazamento de dados (requisito IA)

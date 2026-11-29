@@ -1,0 +1,30 @@
+[
+  {
+    "id": "CM_EXEMPLO_01",
+    "name": "Mão Aberta (5)",
+    "description": "Palma aberta com todos os cinco dedos estendidos e afastados.",
+    "tip": "Mantenha a mão inteira visível no centro do quadro e faça leves variações de ângulo.",
+    "image": "images/cm_01.png"
+  },
+  {
+    "id": "CM_EXEMPLO_02",
+    "name": "Mão Fechada (S)",
+    "description": "Dedos flexionados na palma com o polegar cruzando sobre os dedos.",
+    "tip": "Deixe o polegar bem visível na frente dos dedos flexionados.",
+    "image": "images/cm_02.png"
+  },
+  {
+    "id": "CM_EXEMPLO_03",
+    "name": "Mão em Garra",
+    "description": "Todos os dedos abertos e curvados (semiflexionados), em formato de garra.",
+    "tip": "Evite encostar as pontas dos dedos na palma; mantenha a curvatura clara.",
+    "image": "images/cm_03.png"
+  },
+  {
+    "id": "CM_EXEMPLO_04",
+    "name": "Configuração em L",
+    "description": "Indicador e polegar estendidos formando 90 graus; demais dedos fechados.",
+    "tip": "Mantenha o indicador apontando para cima e o polegar bem estendido para o lado.",
+    "image": "images/cm_04.png"
+  }
+]

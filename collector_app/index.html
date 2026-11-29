@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coleta de Configurações de Mãos em Libras — UFC</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="badge">UFC · IA &amp; ESI 2026.2</span>
+      <h1>Coleta de Configurações de Mãos em Libras</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TELA 1: BOAS-VINDAS E CONSENTIMENTO (LGPD) -->
+    <section id="screen-welcome" class="card screen active">
+      <h2>Obrigado por participar!</h2>
+      <p class="lead">
+        Esta ferramenta coleta apenas <strong>coordenadas matemáticas da sua mão</strong>
+        (21 pontos) para treinar um modelo de reconhecimento de configurações de mãos em Libras.
+      </p>
+
+      <div class="info-box">
+        <h3>Privacidade e LGPD</h3>
+        <ul>
+          <li><strong>Nenhuma foto ou vídeo é salvo ou enviado.</strong> O processamento acontece 100% no seu navegador.</li>
+          <li>Seu identificador é anônimo (gerado automaticamente).</li>
+          <li>A coleta leva cerca de 2 a 3 minutos e você pode interromper a qualquer momento.</li>
+        </ul>
+      </div>
+
+      <div class="info-box">
+        <h3>Como fazer uma boa coleta</h3>
+        <ul>
+          <li>Mantenha a mão <strong>centralizada dentro da moldura</strong> que aparece na câmera.</li>
+          <li>Cada configuração é coletada em <strong>5 rodadas curtas</strong>: entre uma rodada e outra, relaxe a mão e refaça o sinal.</li>
+          <li>Faça apenas <strong>giros suaves do punho (15° a 30°)</strong>, sem esconder os dedos atrás da palma.</li>
+        </ul>
+      </div>
+
+      <div class="form-group">
+        <label for="person-id-input">Seu código anônimo de voluntário</label>
+        <div class="inline-row">
+          <input id="person-id-input" type="text" readonly />
+          <button id="btn-new-id" type="button" class="btn btn-secondary">Gerar outro</button>
+        </div>
+        <small>Se você já participou antes, pode clicar em "Editar" para reutilizar o mesmo código.</small>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="consent-checkbox" type="checkbox" />
+        <span>Li e concordo em contribuir anonimamente com as coordenadas da minha mão para fins acadêmicos (UFC).</span>
+      </label>
+
+      <div class="actions">
+        <button id="btn-start" type="button" class="btn btn-primary" disabled>
+          Autorizar câmera e começar
+        </button>
+      </div>
+      <p id="welcome-status" class="status-msg"></p>
+    </section>
+
+    <!-- TELA 2: COLETA GUIADA -->
+    <section id="screen-collect" class="screen">
+      <div class="progress-wrapper card">
+        <div class="progress-header">
+          <span id="overall-progress-label">Configuração 1 de 4</span>
+          <span id="total-samples-label">0 amostras coletadas</span>
+        </div>
+        <div class="progress-bar">
+          <div id="overall-progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="collect-grid">
+        <!-- Coluna da Câmera -->
+        <div class="card camera-card">
+          <div id="round-banner" class="round-banner">
+            <strong id="round-title">Rodada 1/5 — Posição neutra</strong>
+            <span id="round-instruction">Faça a CM de frente para a câmera, com a mão centralizada.</span>
+          </div>
+
+          <div class="camera-stage">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div id="countdown-overlay" class="countdown hidden">
+              <div id="countdown-label" class="countdown-label"></div>
+              <div id="countdown-number" class="countdown-number">3</div>
+            </div>
+          </div>
+
+          <div class="camera-status-row">
+            <span id="hand-indicator" class="pill pill-warn">Aguardando mão no quadro...</span>
+            <span id="class-counter" class="counter-badge">0 / 25</span>
+          </div>
+
+          <div class="class-progress-bar">
+            <div id="class-progress-fill" class="class-progress-fill" style="width: 0%"></div>
+          </div>
+
+          <div class="actions wrap">
+            <button id="btn-capture" type="button" class="btn btn-primary">
+              Iniciar captura desta configuração
+            </button>
+            <button id="btn-retry" type="button" class="btn btn-secondary" disabled>
+              Refazer esta
+            </button>
+            <button id="btn-next" type="button" class="btn btn-success" disabled>
+              Próxima configuração →
+            </button>
+          </div>
+          <p id="capture-hint" class="status-msg"></p>
+        </div>
+
+        <!-- Coluna do Guia Visual -->
+        <aside class="card guide-card">
+          <span id="class-id-badge" class="badge">CM_01</span>
+          <h2 id="class-name">Carregando...</h2>
+          <p id="class-description" class="lead"></p>
+
+          <div class="ref-image-box">
+            <img id="class-image" alt="Imagem de referência da configuração de mão" />
+            <div id="class-image-fallback" class="ref-fallback hidden">
+              Sem imagem de referência configurada.<br />
+              Siga a descrição acima.
+            </div>
+          </div>
+
+          <div class="tip-box">
+            <strong>Dica:</strong> <span id="class-tip"></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TELA 3: ENVIO E CONCLUSÃO -->
+    <section id="screen-done" class="card screen">
+      <h2>Coleta finalizada!</h2>
+      <p id="done-summary" class="lead"></p>
+
+      <div id="upload-status-box" class="info-box">
+        <p id="upload-status-text">Preparando envio dos dados...</p>
+      </div>
+
+      <div class="actions wrap">
+        <button id="btn-upload-retry" type="button" class="btn btn-primary hidden">
+          Tentar enviar novamente
+        </button>
+        <button id="btn-download-json" type="button" class="btn btn-secondary">
+          Baixar backup (.json)
+        </button>
+        <button id="btn-restart" type="button" class="btn btn-secondary">
+          Nova sessão
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
