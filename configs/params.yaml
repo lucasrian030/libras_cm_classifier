@@ -33,6 +33,9 @@ preprocessing:
   drop_duplicates: true
   min_detection_confidence: 0.5
   max_z_depth_ratio: 0.65
+  # Pares (person_id, label) descartados apos auditoria objetiva (audit.py)
+  # Exemplo: [{person_id: "P_abc12345", label: "CM_36"}]
+  exclude_pairs: []
 
 split:
   # Divisao agrupada por pessoa para evitar vazamento de dados (requisito IA)

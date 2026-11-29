@@ -77,6 +77,16 @@ def preprocess_dataframe(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     initial_count = len(df)
     clean = df.dropna(subset=["person_id", "label", *LANDMARK_COLS]).copy()
 
+    # Descarta pares (person_id, label) rejeitados na auditoria de qualidade (configs/params.yaml)
+    exclude_pairs = prep_cfg.get("exclude_pairs") or []
+    for pair in exclude_pairs:
+        pid = pair.get("person_id")
+        lbl = pair.get("label")
+        if pid and lbl:
+            clean = clean[~((clean["person_id"] == pid) & (clean["label"] == lbl))].copy()
+        elif pid:
+            clean = clean[clean["person_id"] != pid].copy()
+
     if "detection_confidence" in clean.columns:
         conf = pd.to_numeric(clean["detection_confidence"], errors="coerce")
         clean = clean[conf.isna() | (conf >= min_conf)].copy()

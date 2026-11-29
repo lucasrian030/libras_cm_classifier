@@ -1,9 +1,11 @@
 """Testes do pipeline de dados e carregamento de configuracao."""
 
 import numpy as np
+import pandas as pd
 
+from src.data_pipeline.audit import audit_dataset
 from src.data_pipeline.collect import flatten_sample
-from src.data_pipeline.preprocess import normalize_landmarks_array
+from src.data_pipeline.preprocess import LANDMARK_COLS, normalize_landmarks_array
 from src.utils.config import load_params
 
 
@@ -57,3 +59,24 @@ def test_geometric_normalization_wrist_origin_and_unit_scale() -> None:
     norm_left, _, _ = normalize_landmarks_array(pts, aspect_ratio=1.3333, hand_side="Left")
     assert np.isclose(norm_left[4, 0], -norm_right[4, 0])
     assert np.isclose(norm_left[4, 1], norm_right[4, 1])
+
+
+def test_audit_flags_swapped_label_volunteer() -> None:
+    rng = np.random.default_rng(42)
+    rows = []
+    # 3 voluntarios corretos para CM_A (~0) e CM_B (~5)
+    for pid in ("P_gold1", "P_gold2", "P_ok3"):
+        for _ in range(20):
+            rows.append({"person_id": pid, "label": "CM_A", **dict(zip(LANDMARK_COLS, rng.normal(0.0, 0.05, 63)))})
+            rows.append({"person_id": pid, "label": "CM_B", **dict(zip(LANDMARK_COLS, rng.normal(5.0, 0.05, 63)))})
+    # 1 voluntario que fez CM_B quando deveria fazer CM_A
+    for _ in range(20):
+        rows.append({"person_id": "P_bad", "label": "CM_A", **dict(zip(LANDMARK_COLS, rng.normal(5.0, 0.05, 63)))})
+        rows.append({"person_id": "P_bad", "label": "CM_B", **dict(zip(LANDMARK_COLS, rng.normal(5.0, 0.05, 63)))})
+
+    df = pd.DataFrame(rows)
+    audit_df = audit_dataset(df, gold_persons=["P_gold1", "P_gold2"])
+    bad_row = audit_df[(audit_df["person_id"] == "P_bad") & (audit_df["label"] == "CM_A")].iloc[0]
+    assert bad_row["status"] == "SUSPECT"
+    assert bad_row["nearest_label"] == "CM_B"
+
