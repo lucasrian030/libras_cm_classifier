@@ -289,12 +289,13 @@ function renderCurrentClass() {
   renderRoundBanner();
   updateClassProgress();
   el.btnCapture.disabled = false;
+  el.btnCapture.textContent = `Iniciar rodada 1/${APP_CONFIG.ROUNDS.length}`;
   el.btnRetry.disabled = true;
   el.btnNext.disabled = true;
   el.btnNext.textContent =
     state.currentClassIndex === total - 1 ? "Finalizar e enviar ✓" : "Próxima configuração →";
   el.captureHint.textContent =
-    `Serão ${APP_CONFIG.ROUNDS.length} rodadas curtas de ${APP_CONFIG.SAMPLES_PER_ROUND} amostras (${TOTAL_SAMPLES_PER_CLASS} no total). Entre as rodadas, relaxe a mão e refaça a CM.`;
+    `Serão ${APP_CONFIG.ROUNDS.length} rodadas curtas de ${APP_CONFIG.SAMPLES_PER_ROUND} amostras (${TOTAL_SAMPLES_PER_CLASS} no total). Você controla quando iniciar cada rodada.`;
 }
 
 function updateClassProgress() {
@@ -320,39 +321,50 @@ async function runCountdown(seconds, labelText) {
   }
 }
 
-async function startClassCapture() {
-  if (state.isCountingDown) return;
+async function startOrContinueRound() {
+  if (state.isCountingDown || state.isCapturing) return;
   el.btnCapture.disabled = true;
   el.btnRetry.disabled = true;
   el.btnNext.disabled = true;
 
+  const isFirstRound = state.currentRoundIndex === 0 && state.classSamples.length === 0;
+  const round = APP_CONFIG.ROUNDS[state.currentRoundIndex];
+  const countdownSec = isFirstRound
+    ? APP_CONFIG.COUNTDOWN_SECONDS
+    : APP_CONFIG.ROUND_RESUME_COUNTDOWN_SECONDS;
+
+  renderRoundBanner();
+  await runCountdown(countdownSec, round.instruction);
+
+  el.captureHint.textContent = `Capturando ${round.title.toLowerCase()}... mantenha a mão dentro da moldura.`;
+  state.lastCaptureTs = 0;
+  state.isCapturing = true;
+}
+
+function resetAndRestartClass() {
+  if (state.isCountingDown) return;
+  state.isCapturing = false;
   state.classSamples = [];
   state.currentRoundIndex = 0;
   state.roundSamplesCount = 0;
   renderRoundBanner();
   updateClassProgress();
-
-  const firstRound = APP_CONFIG.ROUNDS[0];
-  await runCountdown(APP_CONFIG.COUNTDOWN_SECONDS, firstRound.instruction);
-
-  el.captureHint.textContent = "Capturando rodada 1... mantenha a mão dentro da moldura.";
-  state.lastCaptureTs = 0;
-  state.isCapturing = true;
+  startOrContinueRound();
 }
 
-async function advanceToNextRound() {
+function pauseForNextRound() {
   state.isCapturing = false;
   state.currentRoundIndex += 1;
   state.roundSamplesCount = 0;
   renderRoundBanner();
 
-  const round = APP_CONFIG.ROUNDS[state.currentRoundIndex];
-  el.captureHint.textContent = round.instruction;
-  await runCountdown(APP_CONFIG.INTER_ROUND_PAUSE_SECONDS, round.instruction);
-
-  el.captureHint.textContent = `Capturando ${round.title.toLowerCase()}...`;
-  state.lastCaptureTs = 0;
-  state.isCapturing = true;
+  const roundNum = state.currentRoundIndex + 1;
+  const totalRounds = APP_CONFIG.ROUNDS.length;
+  el.btnCapture.textContent = `Continuar — Rodada ${roundNum}/${totalRounds} →`;
+  el.btnCapture.disabled = false;
+  el.btnRetry.disabled = false;
+  el.captureHint.textContent =
+    `Rodada ${roundNum - 1} concluída! Leia a instrução acima no quadro azul e clique em "Continuar" quando estiver pronto.`;
 }
 
 function recordSample(detection) {
@@ -394,7 +406,7 @@ function recordSample(detection) {
   }
 
   if (state.roundSamplesCount >= APP_CONFIG.SAMPLES_PER_ROUND) {
-    advanceToNextRound();
+    pauseForNextRound();
   }
 }
 
@@ -558,11 +570,11 @@ el.btnStart.addEventListener("click", async () => {
 });
 
 el.btnCapture.addEventListener("click", () => {
-  startClassCapture();
+  startOrContinueRound();
 });
 
 el.btnRetry.addEventListener("click", () => {
-  startClassCapture();
+  resetAndRestartClass();
 });
 
 el.btnNext.addEventListener("click", async () => {
