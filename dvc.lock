@@ -1,0 +1,243 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python -m src.data_pipeline.preprocess
+    deps:
+    - path: data/raw/landmarks_raw.parquet
+      hash: md5
+      md5: e2e755d14ba1890c99333a62aa0000f6
+      size: 1645994
+    - path: src/data_pipeline/preprocess.py
+      hash: md5
+      md5: 9795f932a423e6f5674fb0853c640ce4
+      size: 6205
+    params:
+      configs/params.yaml:
+        data:
+          raw_dir: data/raw
+          interim_dir: data/interim
+          processed_dir: data/processed
+          num_landmarks: 21
+          coords_per_landmark: 3
+          classes:
+          - CM_07
+          - CM_14
+          - CM_15
+          - CM_18
+          - CM_27
+          - CM_28
+          - CM_35
+          - CM_36
+          - CM_37
+          - CM_46
+          - CM_63
+          - CM_64
+        preprocessing:
+          normalize_relative_to_wrist: true
+          normalize_scale: true
+          correct_aspect_ratio: true
+          default_aspect_ratio: 1.3333
+          canonicalize_hand_side: true
+          drop_duplicates: true
+          min_detection_confidence: 0.5
+          max_z_depth_ratio: 0.65
+          exclude_pairs: []
+    outs:
+    - path: data/interim/landmarks_clean.parquet
+      hash: md5
+      md5: 0b43e86155bfb419d7aafbf490e001b4
+      size: 1654129
+  split:
+    cmd: python -m src.data_pipeline.split
+    deps:
+    - path: data/interim/landmarks_clean.parquet
+      hash: md5
+      md5: 0b43e86155bfb419d7aafbf490e001b4
+      size: 1654129
+    - path: src/data_pipeline/split.py
+      hash: md5
+      md5: db4ab823fcdb41d85cd5f2d102c68d14
+      size: 4368
+    params:
+      configs/params.yaml:
+        split:
+          group_column: person_id
+          label_column: label
+          val_size: 0.15
+          test_size: 0.2
+          random_seed: 42
+    outs:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: e39e5b55c6a7085b253ec38f5dad2286
+      size: 389280
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: cea65f536a1eb1f5fc35e505d0722401
+      size: 1102635
+    - path: data/processed/train_val.parquet
+      hash: md5
+      md5: a2a3b4412f1ced70b8e37324bfe06973
+      size: 1296251
+    - path: data/processed/val.parquet
+      hash: md5
+      md5: 414b818809d2f8cadd627414979f0d5c
+      size: 213014
+    - path: reports/metrics/split_summary.json
+      hash: md5
+      md5: 8ccbd8b735889b7922c65eb25540be38
+      size: 329
+  experiments:
+    cmd: python -m src.model_pipeline.experiments
+    deps:
+    - path: data/processed/train_val.parquet
+      hash: md5
+      md5: a2a3b4412f1ced70b8e37324bfe06973
+      size: 1296251
+    - path: src/model_pipeline/augmentation.py
+      hash: md5
+      md5: fbd3f7eb1559cb11b6ddb54db37b9e1f
+      size: 2903
+    - path: src/model_pipeline/experiments.py
+      hash: md5
+      md5: b622e3201ffbed7486d6e7452e2df794
+      size: 8803
+    - path: src/model_pipeline/mlp.py
+      hash: md5
+      md5: f99c92ff0a8cbc306fae2215fc84a79c
+      size: 6096
+    params:
+      configs/params.yaml:
+        experiments:
+          hidden_layers_grid:
+          - - 128
+            - 64
+          - - 256
+            - 128
+          - - 128
+            - 64
+            - 32
+          dropout_grid:
+          - 0.15
+          - 0.3
+          learning_rate_grid:
+          - 0.001
+          - 0.0005
+          pca_variance_grid:
+          - 
+          - 0.99
+          - 0.95
+          augmentation_copies_grid:
+          - 0
+          - 2
+          activation: relu
+          weight_decay: 0.0001
+          batch_size: 32
+          epochs: 80
+          patience: 10
+    outs:
+    - path: reports/metrics/best_hyperparams.json
+      hash: md5
+      md5: b511b58bc8030ade66de549e2bec7731
+      size: 404
+  train:
+    cmd: python -m src.model_pipeline.train
+    deps:
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: cea65f536a1eb1f5fc35e505d0722401
+      size: 1102635
+    - path: data/processed/val.parquet
+      hash: md5
+      md5: 414b818809d2f8cadd627414979f0d5c
+      size: 213014
+    - path: reports/metrics/best_hyperparams.json
+      hash: md5
+      md5: b511b58bc8030ade66de549e2bec7731
+      size: 404
+    - path: src/model_pipeline/augmentation.py
+      hash: md5
+      md5: fbd3f7eb1559cb11b6ddb54db37b9e1f
+      size: 2903
+    - path: src/model_pipeline/mlp.py
+      hash: md5
+      md5: f99c92ff0a8cbc306fae2215fc84a79c
+      size: 6096
+    - path: src/model_pipeline/train.py
+      hash: md5
+      md5: 026ad4900671ca42a9004759f9e58eee
+      size: 8170
+    params:
+      configs/params.yaml:
+        model:
+          architecture: mlp
+          hidden_layers:
+          - 128
+          - 64
+          dropout: 0.2
+          activation: relu
+          learning_rate: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          epochs: 100
+          early_stopping_patience: 12
+          pca_variance:
+          augmentation_copies: 2
+          artifacts_dir: models/artifacts
+    outs:
+    - path: models/artifacts/label_encoder.joblib
+      hash: md5
+      md5: a513b036147e7cf643724de4a261d250
+      size: 567
+    - path: models/artifacts/mlp_model.pt
+      hash: md5
+      md5: d1f763f70b1a8bbeaedec4d88d00f23a
+      size: 78239
+    - path: models/artifacts/preprocessor.joblib
+      hash: md5
+      md5: 6efc6207fd8bde0dbfe1a6950723731f
+      size: 298
+    - path: reports/figures/training_curves.png
+      hash: md5
+      md5: 77e398ecc7dd4a2a4a70fa88272c359d
+      size: 89814
+    - path: reports/metrics/train_metrics.json
+      hash: md5
+      md5: b4bef03fe7bb6c16ece8464b75d50034
+      size: 308
+  evaluate:
+    cmd: python -m src.model_pipeline.evaluate
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: e39e5b55c6a7085b253ec38f5dad2286
+      size: 389280
+    - path: models/artifacts/label_encoder.joblib
+      hash: md5
+      md5: a513b036147e7cf643724de4a261d250
+      size: 567
+    - path: models/artifacts/mlp_model.pt
+      hash: md5
+      md5: d1f763f70b1a8bbeaedec4d88d00f23a
+      size: 78239
+    - path: models/artifacts/preprocessor.joblib
+      hash: md5
+      md5: 6efc6207fd8bde0dbfe1a6950723731f
+      size: 298
+    - path: src/model_pipeline/evaluate.py
+      hash: md5
+      md5: 0d9b8a9faec228fbcc9c0f9472e3faeb
+      size: 7374
+    outs:
+    - path: reports/figures/confusion_matrix.png
+      hash: md5
+      md5: e46f552537d97172250ca1d93fa34fd8
+      size: 86375
+    - path: reports/figures/per_class_f1.png
+      hash: md5
+      md5: e7d44d8ab292f98849e0d928e65d772d
+      size: 40762
+    - path: reports/metrics/test_metrics.json
+      hash: md5
+      md5: 3e36066acbc71f080de9e0c78d89b082
+      size: 1679

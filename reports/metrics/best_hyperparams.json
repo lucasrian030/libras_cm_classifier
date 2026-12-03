@@ -1,0 +1,21 @@
+{
+  "best_config": {
+    "hidden_layers": [
+      128,
+      64
+    ],
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "pca_variance": null,
+    "augmentation_copies": 0,
+    "activation": "relu",
+    "weight_decay": 0.0001,
+    "batch_size": 32,
+    "epochs": 80,
+    "patience": 10
+  },
+  "loso_f1_macro_mean": 0.8853,
+  "loso_f1_macro_std": 0.0973,
+  "loso_accuracy_mean": 0.8876,
+  "n_folds": 7
+}
