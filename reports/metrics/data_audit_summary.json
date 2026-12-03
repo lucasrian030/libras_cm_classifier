@@ -1,0 +1,219 @@
+{
+  "total_samples": 2700,
+  "total_volunteers": 9,
+  "total_classes": 12,
+  "total_pairs_audited": 108,
+  "suspect_pairs_count": 35,
+  "suspect_pairs": [
+    {
+      "person_id": "P_890a20ce",
+      "label": "CM_15",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14; outlier_dist(z=11.54)"
+    },
+    {
+      "person_id": "P_52162836",
+      "label": "CM_07",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_bbd8fb62",
+      "label": "CM_35",
+      "nearest_label": "CM_46",
+      "reason": "mais_proximo_de_CM_46"
+    },
+    {
+      "person_id": "P_52162836",
+      "label": "CM_14",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_5c65aabd",
+      "label": "CM_46",
+      "nearest_label": "CM_35",
+      "reason": "mais_proximo_de_CM_35"
+    },
+    {
+      "person_id": "P_f8e60210",
+      "label": "CM_37",
+      "nearest_label": "CM_36",
+      "reason": "mais_proximo_de_CM_36"
+    },
+    {
+      "person_id": "P_117f6c97",
+      "label": "CM_18",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_35",
+      "nearest_label": "CM_46",
+      "reason": "mais_proximo_de_CM_46"
+    },
+    {
+      "person_id": "P_890a20ce",
+      "label": "CM_64",
+      "nearest_label": "CM_63",
+      "reason": "mais_proximo_de_CM_63"
+    },
+    {
+      "person_id": "P_52162836",
+      "label": "CM_28",
+      "nearest_label": "CM_27",
+      "reason": "mais_proximo_de_CM_27"
+    },
+    {
+      "person_id": "P_68d548f1",
+      "label": "CM_18",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_07",
+      "nearest_label": "CM_46",
+      "reason": "mais_proximo_de_CM_46"
+    },
+    {
+      "person_id": "P_bbd8fb62",
+      "label": "CM_63",
+      "nearest_label": "CM_64",
+      "reason": "mais_proximo_de_CM_64"
+    },
+    {
+      "person_id": "P_e3de6408",
+      "label": "CM_15",
+      "nearest_label": "CM_18",
+      "reason": "mais_proximo_de_CM_18"
+    },
+    {
+      "person_id": "P_5c65aabd",
+      "label": "CM_15",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14"
+    },
+    {
+      "person_id": "P_f8e60210",
+      "label": "CM_18",
+      "nearest_label": "CM_07",
+      "reason": "mais_proximo_de_CM_07"
+    },
+    {
+      "person_id": "P_52162836",
+      "label": "CM_63",
+      "nearest_label": "CM_64",
+      "reason": "mais_proximo_de_CM_64"
+    },
+    {
+      "person_id": "P_5c65aabd",
+      "label": "CM_18",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14"
+    },
+    {
+      "person_id": "P_5c65aabd",
+      "label": "CM_28",
+      "nearest_label": "CM_27",
+      "reason": "mais_proximo_de_CM_27"
+    },
+    {
+      "person_id": "P_bbd8fb62",
+      "label": "CM_15",
+      "nearest_label": "CM_18",
+      "reason": "mais_proximo_de_CM_18"
+    },
+    {
+      "person_id": "P_f8e60210",
+      "label": "CM_27",
+      "nearest_label": "CM_28",
+      "reason": "mais_proximo_de_CM_28"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_63",
+      "nearest_label": "CM_64",
+      "reason": "mais_proximo_de_CM_64"
+    },
+    {
+      "person_id": "P_5c65aabd",
+      "label": "CM_64",
+      "nearest_label": "CM_63",
+      "reason": "mais_proximo_de_CM_63"
+    },
+    {
+      "person_id": "P_68d548f1",
+      "label": "CM_28",
+      "nearest_label": "CM_27",
+      "reason": "mais_proximo_de_CM_27"
+    },
+    {
+      "person_id": "P_890a20ce",
+      "label": "CM_46",
+      "nearest_label": "CM_64",
+      "reason": "mais_proximo_de_CM_64"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_14",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_f8e60210",
+      "label": "CM_15",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_28",
+      "nearest_label": "CM_27",
+      "reason": "mais_proximo_de_CM_27"
+    },
+    {
+      "person_id": "P_890a20ce",
+      "label": "CM_18",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14"
+    },
+    {
+      "person_id": "P_1858c05b",
+      "label": "CM_18",
+      "nearest_label": "CM_14",
+      "reason": "mais_proximo_de_CM_14"
+    },
+    {
+      "person_id": "P_e3de6408",
+      "label": "CM_18",
+      "nearest_label": "CM_15",
+      "reason": "mais_proximo_de_CM_15"
+    },
+    {
+      "person_id": "P_117f6c97",
+      "label": "CM_27",
+      "nearest_label": "CM_28",
+      "reason": "mais_proximo_de_CM_28"
+    },
+    {
+      "person_id": "P_117f6c97",
+      "label": "CM_15",
+      "nearest_label": "CM_18",
+      "reason": "mais_proximo_de_CM_18"
+    },
+    {
+      "person_id": "P_bbd8fb62",
+      "label": "CM_64",
+      "nearest_label": "CM_64",
+      "reason": "outlier_dist(z=3.82)"
+    },
+    {
+      "person_id": "P_f8e60210",
+      "label": "CM_63",
+      "nearest_label": "CM_63",
+      "reason": "outlier_dist(z=3.12)"
+    }
+  ]
+}
