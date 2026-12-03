@@ -44,6 +44,17 @@ def test_predict_real_test_sample() -> None:
         assert len(data["probabilities"]) == 12
 
 
+def test_web_demo_and_metadata_served() -> None:
+    with TestClient(app) as client:
+        resp_root = client.get("/")
+        assert resp_root.status_code == 200
+        assert "text/html" in resp_root.headers["content-type"]
+
+        resp_cls = client.get("/assets/classes.json")
+        assert resp_cls.status_code == 200
+        assert len(resp_cls.json()) == 12
+
+
 def test_predict_rejects_wrong_landmark_length() -> None:
     with TestClient(app) as client:
         resp = client.post("/predict", json={"landmarks": [0.0, 1.0, 2.0]})

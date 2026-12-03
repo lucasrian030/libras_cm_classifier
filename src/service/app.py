@@ -12,6 +12,9 @@ from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.data_pipeline.preprocess import normalize_landmarks_array
 from src.model_pipeline.evaluate import load_trained_artifacts
@@ -48,6 +51,33 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+COLLECTOR_DIR = PROJECT_ROOT / "collector_app"
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if (COLLECTOR_DIR / "images").exists():
+    app.mount("/assets/images", StaticFiles(directory=COLLECTOR_DIR / "images"), name="cm-images")
+
+
+@app.get("/", include_in_schema=False)
+def serve_web_demo() -> FileResponse:
+    """Serve a aplicacao web de demonstracao que consome POST /predict em tempo real."""
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/assets/classes.json", include_in_schema=False)
+def serve_classes_metadata() -> FileResponse:
+    """Expoe os metadados (nome, descricao, imagem) das 12 CMs para a interface web."""
+    return FileResponse(COLLECTOR_DIR / "classes.json")
 
 
 @app.get("/health")

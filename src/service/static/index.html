@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classificador de CMs em Libras — Demo API</title>
+  <link rel="stylesheet" href="/static/demo.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Classificador de Configurações de Mãos em Libras</h1>
+      <div class="topbar-links">
+        <span id="api-status-pill" class="pill pill-warn">Verificando API...</span>
+        <a href="/docs" target="_blank" class="link-btn">Swagger API (/docs)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="demo-grid">
+      <!-- Coluna da Câmera -->
+      <section class="card camera-card">
+        <div class="camera-stage">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+        </div>
+
+        <div class="camera-footer">
+          <span id="hand-indicator" class="pill pill-warn">Clique em "Iniciar câmera"</span>
+          <span id="latency-badge" class="mono-badge">Latência API: —</span>
+        </div>
+
+        <div class="actions">
+          <button id="btn-toggle" type="button" class="btn btn-primary">
+            Iniciar câmera
+          </button>
+          <span id="status-msg" class="status-msg"></span>
+        </div>
+      </section>
+
+      <!-- Coluna da Predição em Tempo Real -->
+      <aside class="card result-card">
+        <div class="result-header">
+          <span class="section-label">Predição em tempo real (POST /predict)</span>
+          <span id="pred-confidence" class="confidence-pill">—</span>
+        </div>
+
+        <h2 id="pred-title" class="pred-title">Aguardando mão...</h2>
+        <p id="pred-desc" class="pred-desc">
+          Mostre uma das 12 configurações de mãos em Libras dentro da câmera.
+        </p>
+
+        <div class="ref-image-box">
+          <img id="pred-image" class="hidden" alt="Referência da CM predita" />
+          <div id="pred-image-placeholder" class="ref-placeholder">
+            A imagem de referência da CM detectada aparecerá aqui.
+          </div>
+        </div>
+
+        <div class="topk-box">
+          <span class="section-label">Top 3 probabilidades</span>
+          <div id="topk-list" class="topk-list">
+            <div class="topk-empty">Sem predição ainda.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="/static/demo.js"></script>
+</body>
+</html>
