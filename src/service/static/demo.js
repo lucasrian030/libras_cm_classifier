@@ -47,25 +47,34 @@ const el = {
   topkList: document.getElementById("topk-list"),
 };
 
-async function checkApiAndMetadata() {
+async function loadClassesMetadata() {
+  if (Object.keys(state.classMap).length > 0) return true;
   try {
-    const [healthResp, classesResp] = await Promise.all([
-      fetch("/health"),
-      fetch("/assets/classes.json"),
-    ]);
-
-    if (classesResp.ok) {
-      const classes = await classesResp.json();
-      for (const c of classes) {
-        state.classMap[c.id] = c;
-      }
+    const resp = await fetch("/assets/classes.json", { cache: "no-store" });
+    if (!resp.ok) return false;
+    const classes = await resp.json();
+    for (const c of classes) {
+      state.classMap[c.id] = c;
     }
+    return Object.keys(state.classMap).length > 0;
+  } catch (err) {
+    console.warn("Falha ao carregar classes.json:", err);
+    return false;
+  }
+}
 
+async function checkApiAndMetadata(attempt = 1) {
+  const classesOk = await loadClassesMetadata();
+  let apiReady = false;
+
+  try {
+    const healthResp = await fetch("/health", { cache: "no-store" });
     if (healthResp.ok) {
       const health = await healthResp.json();
       if (health.model_loaded) {
         el.apiStatusPill.textContent = "API Online · Modelo carregado ✓";
         el.apiStatusPill.className = "pill pill-ok";
+        apiReady = true;
       } else {
         el.apiStatusPill.textContent = "API Online · Sem modelo";
         el.apiStatusPill.className = "pill pill-warn";
@@ -74,9 +83,14 @@ async function checkApiAndMetadata() {
       throw new Error(`HTTP ${healthResp.status}`);
     }
   } catch (err) {
-    el.apiStatusPill.textContent = "API Offline";
-    el.apiStatusPill.className = "pill pill-err";
-    console.error("Erro ao consultar API:", err);
+    el.apiStatusPill.textContent =
+      attempt <= 5 ? "Acordando servidor..." : "API Offline";
+    el.apiStatusPill.className = attempt <= 5 ? "pill pill-warn" : "pill pill-err";
+    console.warn("Erro ao consultar /health:", err);
+  }
+
+  if (!apiReady || !classesOk) {
+    setTimeout(() => checkApiAndMetadata(attempt + 1), 3000);
   }
 }
 
@@ -130,6 +144,13 @@ function renderPrediction(data, latencyMs) {
   const clsId = data.predicted_class;
   const meta = state.classMap[clsId];
 
+  if (!meta) {
+    loadClassesMetadata();
+  }
+
+  el.apiStatusPill.textContent = "API Online · Modelo carregado ✓";
+  el.apiStatusPill.className = "pill pill-ok";
+
   el.latencyBadge.textContent = `Latência API: ${latencyMs.toFixed(0)} ms`;
   el.predConfidence.textContent = `${(data.confidence * 100).toFixed(1)}%`;
   el.predTitle.textContent = meta ? meta.name : clsId;
@@ -137,12 +158,12 @@ function renderPrediction(data, latencyMs) {
     ? meta.description
     : `Classe predita pelo modelo MLP: ${clsId}`;
 
-  if (meta?.image) {
-    const imgFile = meta.image.split("/").pop();
-    el.predImage.src = `/assets/images/${imgFile}`;
-    el.predImage.classList.remove("hidden");
-    el.predImagePlaceholder.classList.add("hidden");
-  }
+  const imgFile = meta?.image
+    ? meta.image.split("/").pop()
+    : `${clsId.toLowerCase()}.jpg`;
+  el.predImage.src = `/assets/images/${imgFile}`;
+  el.predImage.classList.remove("hidden");
+  el.predImagePlaceholder.classList.add("hidden");
 
   const top3 = Object.entries(data.probabilities)
     .sort((a, b) => b[1] - a[1])
