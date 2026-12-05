@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: libras-cm-classifier
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DAGSHUB_USER
+        value: lucasrian030
+      - key: DAGSHUB_TOKEN
+        sync: false

@@ -1,8 +1,10 @@
-# Imagem Docker otimizada para Hugging Face Spaces (SDK: Docker, porta 7860)
+# Imagem Docker otimizada para deploy em nuvem (Render Free Tier / Docker)
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
     PORT=7860
 
 # Usuario nao-root exigido pelo Hugging Face Spaces (UID 1000)
