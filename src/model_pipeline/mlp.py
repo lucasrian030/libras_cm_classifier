@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from pathlib import Path
+from typing import Any, Sequence
 
+import joblib
 import numpy as np
 import torch
 from sklearn.metrics import f1_score
@@ -187,3 +189,22 @@ def predict_proba(model: HandshapeMLP, x: np.ndarray, device: torch.device | Non
     logits = model(x_t)
     probs = torch.softmax(logits, dim=1)
     return probs.cpu().numpy()
+
+
+def load_trained_artifacts(artifacts_dir: Path) -> tuple[HandshapeMLP, dict[str, Any], Any]:
+    """Carrega o binario da MLP, o bundle de pre-processamento e o LabelEncoder."""
+    ckpt = torch.load(artifacts_dir / "mlp_model.pt", map_location="cpu", weights_only=True)
+    model = HandshapeMLP(
+        input_dim=ckpt["input_dim"],
+        num_classes=ckpt["num_classes"],
+        hidden_layers=ckpt["hidden_layers"],
+        dropout=ckpt["dropout"],
+        activation=ckpt["activation"],
+    )
+    model.load_state_dict(ckpt["state_dict"])
+    model.eval()
+
+    preprocessor = joblib.load(artifacts_dir / "preprocessor.joblib")
+    label_encoder = joblib.load(artifacts_dir / "label_encoder.joblib")
+    return model, preprocessor, label_encoder
+

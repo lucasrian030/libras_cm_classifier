@@ -17,8 +17,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.data_pipeline.preprocess import normalize_landmarks_array
-from src.model_pipeline.evaluate import load_trained_artifacts
-from src.model_pipeline.mlp import predict_proba
+from src.model_pipeline.mlp import load_trained_artifacts, predict_proba
 from src.service.schemas import LandmarkPredictionRequest, LandmarkPredictionResponse
 from src.utils.config import PROJECT_ROOT, load_params
 

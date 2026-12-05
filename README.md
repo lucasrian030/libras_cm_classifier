@@ -1,3 +1,12 @@
+---
+title: Libras CM Classifier
+emoji: 🤟
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+---
+
 # Classificação de Configurações de Mãos em Libras com Landmarks e MLP
 
 Projeto unificado para as disciplinas de **Inteligência Artificial (IA)** e **Engenharia de Sistemas Inteligentes (ESI - CK0444)** — Universidade Federal do Ceará (UFC), Semestre 2026.2.

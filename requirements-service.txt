@@ -1,0 +1,14 @@
+# Dependencias enxutas de producao para o Modulo de Servico (API + Web Demo)
+# PyTorch CPU-only reduz drasticamente o tamanho da imagem Docker e o uso de RAM.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.3.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+pyyaml>=6.0.2
+numpy>=1.26.0
+pandas>=2.2.0
+joblib>=1.4.0
+scikit-learn>=1.5.0
+dvc>=3.55.0
