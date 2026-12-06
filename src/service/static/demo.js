@@ -45,7 +45,26 @@ const el = {
   predImage: document.getElementById("pred-image"),
   predImagePlaceholder: document.getElementById("pred-image-placeholder"),
   topkList: document.getElementById("topk-list"),
+  catalogGrid: document.getElementById("catalog-grid"),
 };
+
+function renderCatalog(classes) {
+  if (!el.catalogGrid || !classes?.length) return;
+  el.catalogGrid.innerHTML = classes
+    .map((c) => {
+      const imgFile = c.image ? c.image.split("/").pop() : `${c.id.toLowerCase()}.jpg`;
+      return `
+        <article class="catalog-item" data-cm-id="${c.id}" title="${c.description}">
+          <div class="catalog-thumb">
+            <img src="/assets/images/${imgFile}" alt="${c.name}" loading="lazy" />
+          </div>
+          <div class="catalog-name">${c.name}</div>
+          <div class="catalog-desc">${c.tip || c.description}</div>
+        </article>
+      `;
+    })
+    .join("");
+}
 
 async function loadClassesMetadata() {
   if (Object.keys(state.classMap).length > 0) return true;
@@ -56,6 +75,7 @@ async function loadClassesMetadata() {
     for (const c of classes) {
       state.classMap[c.id] = c;
     }
+    renderCatalog(classes);
     return Object.keys(state.classMap).length > 0;
   } catch (err) {
     console.warn("Falha ao carregar classes.json:", err);
@@ -151,7 +171,7 @@ function renderPrediction(data, latencyMs) {
   el.apiStatusPill.textContent = "API Online · Modelo carregado ✓";
   el.apiStatusPill.className = "pill pill-ok";
 
-  el.latencyBadge.textContent = `Latência API: ${latencyMs.toFixed(0)} ms`;
+  el.latencyBadge.textContent = `Tempo de resposta: ${latencyMs.toFixed(0)} ms`;
   el.predConfidence.textContent = `${(data.confidence * 100).toFixed(1)}%`;
   el.predTitle.textContent = meta ? meta.name : clsId;
   el.predDesc.textContent = meta
@@ -164,6 +184,12 @@ function renderPrediction(data, latencyMs) {
   el.predImage.src = `/assets/images/${imgFile}`;
   el.predImage.classList.remove("hidden");
   el.predImagePlaceholder.classList.add("hidden");
+
+  if (el.catalogGrid) {
+    for (const card of el.catalogGrid.querySelectorAll(".catalog-item")) {
+      card.classList.toggle("is-active", card.dataset.cmId === clsId);
+    }
+  }
 
   const top3 = Object.entries(data.probabilities)
     .sort((a, b) => b[1] - a[1])

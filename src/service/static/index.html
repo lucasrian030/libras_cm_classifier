@@ -12,7 +12,7 @@
       <h1>Classificador de Configurações de Mãos em Libras</h1>
       <div class="topbar-links">
         <span id="api-status-pill" class="pill pill-warn">Verificando API...</span>
-        <a href="/docs" target="_blank" class="link-btn">Swagger API (/docs)</a>
+        <a href="/docs" target="_blank" class="link-btn">Documentação da API</a>
       </div>
     </div>
   </header>
@@ -28,7 +28,7 @@
 
         <div class="camera-footer">
           <span id="hand-indicator" class="pill pill-warn">Clique em "Iniciar câmera"</span>
-          <span id="latency-badge" class="mono-badge">Latência API: —</span>
+          <span id="latency-badge" class="mono-badge">Tempo de resposta: —</span>
         </div>
 
         <div class="actions">
@@ -42,7 +42,7 @@
       <!-- Coluna da Predição em Tempo Real -->
       <aside class="card result-card">
         <div class="result-header">
-          <span class="section-label">Predição em tempo real (POST /predict)</span>
+          <span class="section-label">Predição em tempo real</span>
           <span id="pred-confidence" class="confidence-pill">—</span>
         </div>
 
@@ -54,18 +54,34 @@
         <div class="ref-image-box">
           <img id="pred-image" class="hidden" alt="Referência da CM predita" />
           <div id="pred-image-placeholder" class="ref-placeholder">
-            A imagem de referência da CM detectada aparecerá aqui.
+            A imagem de referência da configuração detectada aparecerá aqui.
           </div>
         </div>
 
         <div class="topk-box">
-          <span class="section-label">Top 3 probabilidades</span>
+          <span class="section-label">Configurações mais prováveis</span>
           <div id="topk-list" class="topk-list">
             <div class="topk-empty">Sem predição ainda.</div>
           </div>
         </div>
       </aside>
     </div>
+
+    <!-- Catálogo das 12 Configurações de Mãos reconhecidas -->
+    <section class="card catalog-section">
+      <div class="catalog-header">
+        <div>
+          <span class="section-label">Guia para testar</span>
+          <h2 class="catalog-title">Configurações de mãos reconhecidas (12)</h2>
+        </div>
+        <p class="catalog-subtitle">
+          Faça qualquer uma das configurações abaixo em frente à câmera para testar o classificador.
+        </p>
+      </div>
+      <div id="catalog-grid" class="catalog-grid">
+        <div class="topk-empty">Carregando configurações...</div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="/static/demo.js"></script>
