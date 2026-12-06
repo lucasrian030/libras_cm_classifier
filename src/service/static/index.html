@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Classificador de CMs em Libras — Demo API</title>
-  <link rel="stylesheet" href="/static/demo.css" />
+  <link rel="stylesheet" href="/static/demo.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -12,6 +12,9 @@
       <h1>Classificador de Configurações de Mãos em Libras</h1>
       <div class="topbar-links">
         <span id="api-status-pill" class="pill pill-warn">Verificando API...</span>
+        <button id="btn-open-catalog" type="button" class="link-btn link-btn-catalog">
+          Ver 12 configurações
+        </button>
         <a href="/docs" target="_blank" class="link-btn">Documentação da API</a>
       </div>
     </div>
@@ -66,24 +69,29 @@
         </div>
       </aside>
     </div>
+  </main>
 
-    <!-- Catálogo das 12 Configurações de Mãos reconhecidas -->
-    <section class="card catalog-section">
-      <div class="catalog-header">
+  <!-- Modal com as 12 Configurações de Mãos reconhecidas -->
+  <div id="catalog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
         <div>
           <span class="section-label">Guia para testar</span>
-          <h2 class="catalog-title">Configurações de mãos reconhecidas (12)</h2>
+          <h2 id="catalog-modal-title" class="catalog-title">Configurações de mãos reconhecidas (12)</h2>
         </div>
-        <p class="catalog-subtitle">
-          Faça qualquer uma das configurações abaixo em frente à câmera para testar o classificador.
-        </p>
+        <button id="btn-close-catalog" type="button" class="modal-close" aria-label="Fechar janela">
+          ✕
+        </button>
       </div>
+      <p class="modal-subtitle">
+        Faça qualquer uma das configurações abaixo em frente à câmera para testar o classificador em tempo real.
+      </p>
       <div id="catalog-grid" class="catalog-grid">
         <div class="topk-empty">Carregando configurações...</div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <script type="module" src="/static/demo.js"></script>
+  <script type="module" src="/static/demo.js?v=3"></script>
 </body>
 </html>

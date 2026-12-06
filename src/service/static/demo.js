@@ -46,6 +46,9 @@ const el = {
   predImagePlaceholder: document.getElementById("pred-image-placeholder"),
   topkList: document.getElementById("topk-list"),
   catalogGrid: document.getElementById("catalog-grid"),
+  catalogModal: document.getElementById("catalog-modal"),
+  btnOpenCatalog: document.getElementById("btn-open-catalog"),
+  btnCloseCatalog: document.getElementById("btn-close-catalog"),
 };
 
 function renderCatalog(classes) {
@@ -330,6 +333,32 @@ function stopDemo() {
   el.handIndicator.textContent = "Câmera parada";
   el.handIndicator.className = "pill pill-warn";
 }
+
+function openCatalogModal() {
+  if (!el.catalogModal) return;
+  el.catalogModal.classList.remove("hidden");
+  if (Object.keys(state.classMap).length === 0) {
+    loadClassesMetadata();
+  }
+}
+
+function closeCatalogModal() {
+  if (!el.catalogModal) return;
+  el.catalogModal.classList.add("hidden");
+}
+
+el.btnOpenCatalog?.addEventListener("click", openCatalogModal);
+el.btnCloseCatalog?.addEventListener("click", closeCatalogModal);
+el.catalogModal?.addEventListener("click", (evt) => {
+  if (evt.target === el.catalogModal) {
+    closeCatalogModal();
+  }
+});
+document.addEventListener("keydown", (evt) => {
+  if (evt.key === "Escape") {
+    closeCatalogModal();
+  }
+});
 
 el.btnToggle.addEventListener("click", () => {
   if (state.isRunning) {
