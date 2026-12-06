@@ -39,22 +39,24 @@ Critérios objetivos adotados para selecionar as 12 CMs:
   1. **Moldura central segura**: exige todos os 21 landmarks dentro da região central do quadro (margens de 10% horizontal e 8% vertical) e tamanho mínimo da palma (`scale2d >= 0.08`), evitando distorção de lente nas bordas e mãos muito distantes.
   2. **Mini-ciclos de "montar e desmontar" com giros suaves**: 5 rodadas de 5 amostras (= 25 amostras por classe, intervalo de 0,5s) com pausa de 2s entre rodadas instruindo o voluntário a relaxar a mão, refazer a CM e variar levemente a orientação do punho (~15° a 30°). Evita frames quase idênticos e reduz overfitting.
   3. **Guarda de profundidade no eixo $z$**: pausa automaticamente a captura quando $|z_9 - z_0| / \text{scale} > 0.65$, prevenindo giros extremos que ocultam dedos e introduzem ruído na componente $z$ estimada pelo MediaPipe (o que distorceria a normalização por `scale`).
-- **Período de coleta**: _(preencher)_
-- **Participantes e rotulagem**: _(quem coletou, como os rótulos foram atribuídos e validados)_
-- **Classes selecionadas**: _(listar as CMs escolhidas e quantidade de amostras por classe; meta IA: >= 1.000 amostras totais)_.
+- **Período de coleta**: Novembro–Dezembro de 2026 (Semestre 2026.2).
+- **Participantes e rotulagem**: 9 voluntários distintos identificados apenas por `person_id` anônimo; a rotulagem é atribuída automaticamente pela etapa guiada no coletor web (`collector_app/`) com imagem de referência, descrição e dica de execução para cada CM, e auditada posteriormente via `src/data_pipeline/audit.py`.
+- **Classes selecionadas e volume**: 12 CMs não-alfabéticas × 225 amostras por classe = **2.700 amostras válidas** (0,00% de descarte no pré-processamento), superando com folga o mínimo de 1.000 amostras exigido em IA.
 
-## 3. Critérios de Recorte e Pré-processamento
-- **Limpeza**: remoção de amostras inválidas/duplicadas e outliers extremos de `scale`.
+## 4. Critérios de Recorte e Pré-processamento
+- **Limpeza**: remoção de amostras inválidas/duplicadas e outliers extremos de `scale`, além de auditoria de consistência geométrica (`src/data_pipeline/audit.py`).
 - **Normalização puramente geométrica (sem `StandardScaler`)**:
+  - Correção da razão de aspecto (`aspect_ratio`) da webcam em `x` e `z`.
   - Translação com o pulso (marco `0`) na origem.
+  - Canonização de lateralidade (mão esquerda espelhada em `x -> -x` para alinhar à mão direita).
   - Divisão pela distância euclidiana 3D entre o pulso (marco `0`) e a base do dedo médio (marco `9`):
     $$\text{scale} = \sqrt{(x_9 - x_0)^2 + (y_9 - y_0)^2 + (z_9 - z_0)^2}$$
   - Não se aplica `StandardScaler` para não deformar a topologia real da mão ao equalizar variâncias de micro e macromovimentos.
-- **Data Augmentation geométrico (apenas no treino)**: espelhamento horizontal e pequenas rotações/cisalhamento 3D no espaço de landmarks.
+- **Data Augmentation geométrico (avaliado apenas no treino)**: espelhamento horizontal e pequenas rotações/cisalhamento 3D no espaço de landmarks (`src/model_pipeline/augmentation.py`).
 
-## 4. Divisão dos Dados (Prevenção de Vazamento)
-- **Estratégia**: validação cruzada **Leave-One-Subject-Out (LOSO)** agrupada por `person_id` no tuning de hiperparâmetros e conjunto de teste totalmente independente (voluntários separados, sem augmentation).
+## 5. Divisão dos Dados (Prevenção de Vazamento)
+- **Estratégia**: divisão agrupada estritamente por `person_id` (`src/data_pipeline/split.py`): 6 voluntários para treino (1.800 amostras), 1 voluntário para validação (300 amostras) e 2 voluntários inéditos para teste independente (600 amostras), além de validação cruzada **Leave-One-Subject-Out (LOSO, 7 folds)** no tuning de hiperparâmetros.
 
-## 5. Ética e Privacidade (LGPD)
+## 6. Ética e Privacidade (LGPD)
 - Nenhuma imagem de rosto ou dado pessoal identificável é salvo ou transmitido — o MediaPipe roda no navegador do voluntário e apenas vetores numéricos de landmarks com identificadores anônimos (`person_id`) são enviados ao Supabase (com RLS restringindo a chave pública apenas a `INSERT`).
 - Todos os voluntários aceitam termo de consentimento livre e esclarecido antes da coleta.
