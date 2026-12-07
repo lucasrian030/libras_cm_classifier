@@ -1,0 +1,277 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ============================================================================
+% Configuracao Visual (16:9, roteiro cronometrado para video <= 10 min de IA)
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, babel}
+\usepackage{hyperref}
+
+\usetheme{Madrid}
+\useinnertheme{circles}
+\setbeamertemplate{navigation symbols}{}
+
+% Paleta limpa e moderna (Azul Escuro + Teal + Slate)
+\definecolor{PrimaryBlue}{HTML}{0F294A}
+\definecolor{AccentTeal}{HTML}{0D9488}
+\definecolor{AccentBlue}{HTML}{2563EB}
+\definecolor{SoftBg}{HTML}{F1F5F9}
+\definecolor{MutedText}{HTML}{475569}
+
+\setbeamercolor{structure}{fg=PrimaryBlue}
+\setbeamercolor{palette primary}{bg=PrimaryBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentTeal,fg=white}
+\setbeamercolor{palette tertiary}{bg=PrimaryBlue,fg=white}
+\setbeamercolor{frametitle}{bg=PrimaryBlue,fg=white}
+\setbeamercolor{block title}{bg=PrimaryBlue,fg=white}
+\setbeamercolor{block body}{bg=SoftBg,fg=black}
+
+% Helper: Caixa estilizada para inserir prints/imagens faltantes
+\newcommand{\imgplaceholder}[3]{%
+  \begin{tikzpicture}
+    \node[
+      draw=AccentTeal,
+      dashed,
+      thick,
+      rounded corners=6pt,
+      fill=SoftBg,
+      minimum width=#1,
+      minimum height=#2,
+      inner sep=8pt,
+      align=center,
+      text width=#1,
+      font=\small\color{MutedText}
+    ] {\textbf{[Inserir Imagem / Print]}\\[4pt] #3};
+  \end{tikzpicture}%
+}
+
+% Helper: Carrega figura real se existir no caminho; senao mostra placeholder
+\newcommand{\smartfigure}[4]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=#2,height=#3,keepaspectratio]{#1}%
+  }{%
+    \imgplaceholder{#2}{#3}{#4\\{\scriptsize\texttt{\detokenize{#1}}}}%
+  }%
+}
+
+% ============================================================================
+% Metadados
+% ============================================================================
+\title[Classificação de CMs em Libras]{Classificação de Configurações de Mãos em Libras com Landmarks 3D e MLP}
+\subtitle{Trabalho Final — Inteligência Artificial (Do Problema ao Modelo, com Dados Próprios)}
+\author[Equipe IA]{%
+  Lucas Rian de Sousa Pereira \quad $\cdot$ \quad Naiely da Silva Pinto\\
+  Kayo Moreira Vasconcelos \quad $\cdot$ \quad Adilio Juvencio de Freitas
+}
+\institute[DC — UFC]{Departamento de Computação — Universidade Federal do Ceará (UFC)}
+\date{Dezembro de 2026}
+
+\begin{document}
+
+% ============================================================================
+% CAPA (~20s)
+% ============================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ============================================================================
+% PARTE 1: EXPLICACAO DO PROBLEMA (~1 min 15s)
+% ============================================================================
+\begin{frame}{1. O Problema e sua Relevância}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item \textbf{Aplicação:} reconhecimento de \textbf{12 Configurações de Mãos (CMs)} não-alfabéticas em Libras via webcam.
+        \item \textbf{Quem se beneficia:} estudantes de Libras, ferramentas educacionais e sistemas de acessibilidade.
+        \item \textbf{Por que não há dataset público:} bases do Kaggle/UCI/HF focam no alfabeto manual (A--Z, sobretudo ASL), ignorando CMs fonológicas não-alfabéticas de Libras.
+        \item \textbf{Tarefa e Métricas:} classificação multiclasse (12 classes) avaliada por \textbf{F1-Score Macro} e \textbf{Acurácia}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{4.8cm}{Colagem ou print do modal ``Ver 12 configurações'' mostrando as 12 CMs escolhidas (Ferraz, 2019)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% PARTE 2: CONSTRUCAO DO DATASET (~2 min 30s)
+% ============================================================================
+\begin{frame}{2. Construção do Dataset: Coleta, Rotulagem e Ética (LGPD)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{itemize}
+        \item \textbf{Coleta própria:} Web App com \textit{MediaPipe Hand Landmarker} (21 pontos 3D = 63 features) rodando no navegador.
+        \item \textbf{Volume e balanceamento:} \textbf{2.700 amostras} de \textbf{9 voluntários} (\textbf{225 por classe}, 0\% descarte).
+        \item \textbf{Rotulagem guiada:} cada voluntário segue imagem + dica de execução em 5 rodadas $\times$ 5 amostras/CM.
+        \item \textbf{Ética e LGPD:} \textbf{nenhuma foto ou rosto é salvo}; apenas coordenadas numéricas + \texttt{person\_id} anônimo, após consentimento.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{4.8cm}{Print do Web App Coletor (GitHub Pages) mostrando a moldura central segura e o esqueleto da mão}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{2. Desafios, Pré-processamento e Divisão sem Vazamento}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \textbf{Qualidade e Pré-processamento Geométrico:}
+      \begin{itemize}
+        \item \textbf{Desafios:} variação de distância, câmera, mão esquerda/direita e ruído no eixo $z$.
+        \item \textbf{Normalização (sem \texttt{StandardScaler}):} correção de \texttt{aspect\_ratio}, pulso na origem, espelhamento da mão esquerda e escala 3D (pulso $\rightarrow$ base do médio).
+      \end{itemize}
+      \vspace{0.2cm}
+      \textbf{Divisão sem Vazamento (por \texttt{person\_id}):}
+      \begin{itemize}
+        \item \textbf{Desenvolvimento (7 voluntários / 2.100):} LOSO (7 folds) na escolha de hiperparâmetros; 6 treino (1.800) + 1 val (300) no treino final com \textit{early stopping}.
+        \item \textbf{Teste (2 voluntários inéditos / 600):} isolado do início ao fim.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{4.8cm}{Diagrama ou print dos 21 landmarks da mão + resumo do split sem vazamento por pessoa}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% PARTE 3: APLICACAO DO MODELO, COM CODIGO (~2 min)
+% ============================================================================
+\begin{frame}{3. Arquitetura MLP e Seleção de Hiperparâmetros}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item \textbf{Por que MLP:} dados tabulares/geométricos de baixa dimensão (63 features), treino rápido e inferência leve em tempo real.
+        \item \textbf{Busca sistemática:} \textbf{24 configurações} em \textbf{LOSO (7 folds)} sobre os 7 voluntários de desenvolvimento (GPU T4 no Colab).
+        \item \textbf{Modelo Campeão:}
+          \begin{itemize}
+            \item Camadas ocultas: \texttt{[128, 64]} + \texttt{BatchNorm1d} + \texttt{ReLU}.
+            \item \texttt{Dropout = 0,30}, \texttt{AdamW} (\texttt{lr = 1e-3}), Early Stopping.
+            \item \textbf{Sem PCA} (63 features superou PCA 95\% e 99\%).
+          \end{itemize}
+        \item \textbf{LOSO F1 Macro:} \textbf{88,53\% $\pm$ 9,73\%} $\rightarrow$ treino final (6 treino / 1 val) gera o modelo avaliado no teste.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{4.8cm}{Print legível do código da classe \texttt{HandshapeMLP} (\texttt{src/model\_pipeline/mlp.py}) ou tabela Top 5 do LOSO}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. Demonstração do Código em Execução}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}
+        \item \textbf{Na gravação do vídeo:} alternar para a tela do código/terminal legível:
+          \begin{enumerate}
+            \item Pipeline reprodutível (\texttt{dvc repro} / Colab).
+            \item Código do modelo (\texttt{mlp.py} e \texttt{train.py}).
+            \item Aplicação web em tempo real consumindo o modelo treinado.
+          \end{enumerate}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{5.0cm}{Print do notebook Colab / terminal executando o treino ou da Demo Web ao vivo (\texttt{libras-cm-classifier.onrender.com})}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% PARTE 4: ANALISE DOS RESULTADOS (~2 min 30s)
+% ============================================================================
+\begin{frame}{4. Resultados: Curvas de Treinamento e Métricas de Teste}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Conjunto de Teste (2 voluntários inéditos)}
+        \begin{itemize}
+          \item \textbf{Acurácia:} 92,17\% (553 / 600)
+          \item \textbf{F1-Score Macro:} 91,95\%
+          \item \textbf{Precisão / Recall:} 92,89\% / 92,17\%
+          \item \textbf{Voluntário 1:} 93,33\% acc (92,49\% F1)
+          \item \textbf{Voluntário 2:} 91,00\% acc (90,02\% F1)
+        \end{itemize}
+      \end{block}
+      \vspace{0.15cm}
+      {\footnotesize Convergência estável (melhor época: 17; early stopping na época 29), sem overfitting severo.}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \smartfigure{../reports/figures/training_curves.png}{0.98\linewidth}{5.0cm}{Curvas de Loss e F1 Macro (\texttt{training\_curves.png})}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. Matriz de Confusão e Desempenho por Classe}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \smartfigure{../reports/figures/confusion_matrix.png}{0.98\linewidth}{5.2cm}{Matriz de Confusão no Teste (\texttt{confusion\_matrix.png})}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \smartfigure{../reports/figures/per_class_f1.png}{0.98\linewidth}{5.2cm}{F1-Score por Classe (\texttt{per\_class\_f1.png})}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. Análise Crítica de Erros, Limitações e Melhorias}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \textbf{5 classes atingiram F1 = 100\%} (\texttt{CM\_14, 15, 35, 36, 37}).\\
+      Os \textbf{47 erros} concentraram-se em \textbf{pares mínimos}:
+      \begin{itemize}
+        \item \textbf{\texttt{CM\_28} $\rightarrow$ \texttt{CM\_27} (17 erros):} abertura em ``V'' vs.\ dedos unidos em ``U'' sensível à rotação lateral.
+        \item \textbf{\texttt{CM\_64} $\rightarrow$ \texttt{CM\_63} (12 erros):} dedos abertos vs.\ dedos unidos na palma aberta.
+        \item \textbf{\texttt{CM\_46} (10 erros):} curvatura em garra varia entre pessoas e sofre perda de profundidade em câmera 2D.
+      \end{itemize}
+      \vspace{0.15cm}
+      \textbf{Melhorias:} mais voluntários, features de ângulos interdigitais e janela temporal no vídeo.
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \imgplaceholder{0.96\linewidth}{4.8cm}{Comparação visual lado a lado dos pares mínimos que mais confundiram (\texttt{cm\_27.jpg} vs.\ \texttt{cm\_28.jpg} e \texttt{cm\_63.jpg} vs.\ \texttt{cm\_64.jpg})}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% PARTE 5: CONCLUSAO E CONTRIBUICOES (~1 min 15s)
+% ============================================================================
+\begin{frame}{5. Conclusão e Contribuição da Equipe}
+  \begin{itemize}
+    \item \textbf{Principais aprendizados:} qualidade dos dados e normalização geométrica correta tiveram mais impacto do que modelos complexos ou PCA.
+    \item \textbf{Dificuldades:} coleta sem viés de câmera/postura e separação de pares mínimos em projeção 2D.
+  \end{itemize}
+  \vspace{0.2cm}
+  \centering
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Integrante} & \textbf{Contribuição Principal} \\
+    \midrule
+    Lucas Rian de Sousa Pereira & Coleta, pipeline de dados/modelos, API e deploy \\
+    Naiely da Silva Pinto & Coleta, racional das CMs, análise e apresentação \\
+    Kayo Moreira Vasconcelos & Coleta, análise de experimentos/erros e apresentação \\
+    Adilio Juvencio de Freitas & Coleta, apoio na avaliação e apresentação \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+  \begin{block}{Código, Dataset e Demo}
+    \footnotesize
+    \textbf{GitHub:} \url{https://github.com/lucasrian030/libras_cm_classifier} \quad $\cdot$ \quad
+    \textbf{Dataset (DVC):} \url{https://dagshub.com/lucasrian030/libras_cm_classifier}
+  \end{block}
+\end{frame}
+
+\end{document}
