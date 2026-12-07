@@ -91,14 +91,14 @@ poetry install
 poetry run dvc remote modify origin --local user <seu-usuario-dagshub>
 poetry run dvc remote modify origin --local password <seu-token-dagshub>
 
-# 3. Baixar dataset e binários do modelo (DVC / DagsHub)
+# 3. Baixar dataset e binários do modelo já treinado (DVC / DagsHub)
 poetry run dvc pull
 
-# 4. Reproduzir todo o pipeline (preprocess -> split -> experiments -> train -> evaluate)
-poetry run dvc repro
-
-# 5. Subir a API + Aplicação Web localmente (http://127.0.0.1:8000)
+# 4. Subir a API + Aplicação Web localmente (http://127.0.0.1:8000) — já usa o modelo baixado!
 poetry run uvicorn src.service.app:app --reload
+
+# 5. (Opcional) Reproduzir todo o pipeline do zero (preprocess -> split -> experiments -> train -> evaluate)
+poetry run dvc repro
 
 # 6. Executar testes automatizados
 poetry run pytest -v
