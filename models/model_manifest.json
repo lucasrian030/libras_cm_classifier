@@ -1,0 +1,66 @@
+{
+  "model_id": "libras-handshape-mlp-v1",
+  "arquitetura": "HandshapeMLP (PyTorch)",
+  "dataset_id": "libras-cm-landmarks-v1",
+  "entrada": {
+    "tipo": "vetor de 63 floats (21 landmarks 3D da mão: x0, y0, z0 ... x20, y20, z20)",
+    "metadados_requisicao": {
+      "hand_side": "Right | Left",
+      "aspect_ratio": "float > 0 (padrao 4/3)"
+    }
+  },
+  "saida": [
+    "CM_07",
+    "CM_14",
+    "CM_15",
+    "CM_18",
+    "CM_27",
+    "CM_28",
+    "CM_35",
+    "CM_36",
+    "CM_37",
+    "CM_46",
+    "CM_63",
+    "CM_64"
+  ],
+  "preprocessamento": {
+    "correct_aspect_ratio": true,
+    "canonicalize_hand_side": true,
+    "normalize_relative_to_wrist": true,
+    "normalize_scale_3d_0_to_9": true,
+    "standard_scaler": false,
+    "pca_variance": null
+  },
+  "parametros": {
+    "input_dim": 63,
+    "hidden_layers": [128, 64],
+    "normalization_layer": "BatchNorm1d",
+    "activation": "relu",
+    "dropout": 0.3,
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 32,
+    "augmentation_copies": 0,
+    "best_epoch": 17
+  },
+  "artefatos_versionados_dvc": [
+    "models/artifacts/mlp_model.pt",
+    "models/artifacts/preprocessor.joblib",
+    "models/artifacts/label_encoder.joblib"
+  ],
+  "metricas": {
+    "loso_7_folds_f1_macro": "0.8853 +/- 0.0973",
+    "loso_7_folds_accuracy": 0.8876,
+    "test_accuracy": 0.9217,
+    "test_precision_macro": 0.9289,
+    "test_recall_macro": 0.9217,
+    "test_f1_macro": 0.9195,
+    "test_errors": "47 / 600"
+  },
+  "servico_api": {
+    "framework": "FastAPI",
+    "endpoints": ["/health", "/model-info", "/predict", "/docs"],
+    "url_producao": "https://libras-cm-classifier.onrender.com/"
+  }
+}

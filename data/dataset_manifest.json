@@ -1,0 +1,51 @@
+{
+  "dataset_id": "libras-cm-landmarks-v1",
+  "origem": "Coleta própria via Web App (MediaPipe Hand Landmarker no navegador + Supabase) com 9 voluntários distintos (Semestre 2026.2 — UFC).",
+  "referencia_linguistica": "Inventário de Configurações de Mãos em Libras — Ferraz (2019) / Felipe & Monteiro (2001), 12 CMs não-alfabéticas.",
+  "arquivos_versionados_dvc": [
+    "data/raw/landmarks_raw.parquet.dvc",
+    "dvc.lock (data/interim/landmarks_clean.parquet)",
+    "dvc.lock (data/processed/train.parquet)",
+    "dvc.lock (data/processed/val.parquet)",
+    "dvc.lock (data/processed/train_val.parquet)",
+    "dvc.lock (data/processed/test.parquet)"
+  ],
+  "volume": {
+    "total_amostras": 2700,
+    "voluntarios": 9,
+    "classes": 12,
+    "amostras_por_classe": 225,
+    "taxa_descarte_preprocessamento": 0.0
+  },
+  "esquema": {
+    "features_modelo": "x0, y0, z0 ... x20, y20, z20 (63 floats — 21 landmarks 3D da mão)",
+    "alvo": {
+      "label": [
+        "CM_07",
+        "CM_14",
+        "CM_15",
+        "CM_18",
+        "CM_27",
+        "CM_28",
+        "CM_35",
+        "CM_36",
+        "CM_37",
+        "CM_46",
+        "CM_63",
+        "CM_64"
+      ]
+    },
+    "metadados_auxiliares": {
+      "person_id": "identificador anônimo usado exclusivamente para split sem vazamento e LOSO",
+      "hand_side": "Right | Left (usado apenas na canonização geométrica x -> -x)",
+      "aspect_ratio": "razão largura/altura da webcam (usada apenas na correção geométrica)"
+    }
+  },
+  "regra_de_rotulagem": "Rotulagem guiada no coletor web com imagem de referência, descrição e dica de execução (5 rodadas x 5 amostras = 25 amostras/CM/voluntário), com moldura central segura, escala mínima e guarda de profundidade (|z9-z0|/scale <= 0.65), auditada posteriormente via src/data_pipeline/audit.py.",
+  "etica_lgpd": "Nenhuma imagem, vídeo ou rosto é salvo ou transmitido; o MediaPipe executa 100% no navegador do voluntário mediante consentimento livre e esclarecido.",
+  "divisao_sem_vazamento": {
+    "estrategia": "Agrupamento estrito por person_id",
+    "desenvolvimento_train_val": "7 voluntários (2.100 amostras) — LOSO 7 folds no tuning; 6 treino (1.800) + 1 val (300) no treino final",
+    "teste_independente": "2 voluntários inéditos (P_117f6c97, P_5c65aabd — 600 amostras)"
+  }
+}

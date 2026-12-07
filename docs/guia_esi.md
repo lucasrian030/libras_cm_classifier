@@ -35,13 +35,13 @@ Responsável pela coleta, limpeza, tratamento geométrico, auditoria e divisão 
 - **[`src/data_pipeline/preprocess.py`](../src/data_pipeline/preprocess.py):** limpeza, correção de `aspect_ratio`, translação do pulso para a origem, canonização de lateralidade (mão esquerda espelhada) e normalização de escala 3D (pulso `0` → base do médio `9`), sem `StandardScaler` para preservar a topologia da mão.
 - **[`src/data_pipeline/audit.py`](../src/data_pipeline/audit.py):** auditoria de consistência geométrica e detecção de suspeitas de ruído de rotulagem (`reports/metrics/data_audit_summary.json`).
 - **[`src/data_pipeline/split.py`](../src/data_pipeline/split.py):** divisão estritamente agrupada por `person_id` (7 voluntários em `train_val` = 2.100 amostras; 2 voluntários inéditos em `test` = 600 amostras).
-- **Racional documentado do recorte de dados:** [`docs/dataset_rationale.md`](dataset_rationale.md).
+- **Racional documentado do recorte de dados:** [`docs/dataset_rationale.md`](dataset_rationale.md) e manifesto estruturado em [`data/dataset_manifest.json`](../data/dataset_manifest.json).
 
 ### 2. Módulo de Pipeline de Modelos (`src/model_pipeline/`)
 Responsável pelos experimentos com candidatos, treinamento do modelo campeão e exportação dos artefatos binários:
 - **[`src/model_pipeline/experiments.py`](../src/model_pipeline/experiments.py):** executa **24 configurações candidatas** em validação cruzada **Leave-One-Subject-Out (LOSO, 7 folds)** sobre os 7 voluntários de `train_val`, variando arquitetura da MLP, `dropout`, `learning_rate`, PCA (`None`, `0.95`, `0.99`) e data augmentation 3D (`augmentation.py`). Resultados completos em [`reports/metrics/experiments_loso.csv`](../reports/metrics/experiments_loso.csv).
   - **Configuração campeã (LOSO):** `HandshapeMLP [128, 64]`, `BatchNorm1d`, `ReLU`, `dropout=0.30`, `lr=0.001`, **sem PCA** (63 features) → **F1 Macro = 88,53% ± 9,73%**.
-- **[`src/model_pipeline/train.py`](../src/model_pipeline/train.py):** treina a configuração campeã sobre o split de desenvolvimento (`6` voluntários em `train` = 1.800 / `1` em `val` = 300 para *early stopping* e *LR scheduling*) e exporta os binários versionados via DVC:
+- **[`src/model_pipeline/train.py`](../src/model_pipeline/train.py):** treina a configuração campeã sobre o split de desenvolvimento (`6` voluntários em `train` = 1.800 / `1` em `val` = 300 para *early stopping* e *LR scheduling*) e exporta os binários versionados via DVC (descritos em [`models/model_manifest.json`](../models/model_manifest.json)):
   - `models/artifacts/mlp_model.pt`
   - `models/artifacts/preprocessor.joblib`
   - `models/artifacts/label_encoder.joblib`
