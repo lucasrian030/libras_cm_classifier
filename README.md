@@ -24,6 +24,7 @@ Este repositório unifica o projeto das duas disciplinas. Escolha o guia corresp
 | **Health Check da API** | https://libras-cm-classifier.onrender.com/health |
 | **Aplicação Web de Coleta de Dados (GitHub Pages)** | https://lucasrian030.github.io/libras_cm_classifier/ |
 | **Repositório de Código (GitHub)** | https://github.com/lucasrian030/libras_cm_classifier |
+| **Dataset Bruto em CSV (Google Drive)** | https://drive.google.com/file/d/1ENJ04IklOtzSxO4XZwAi090SxDVsMLdJ/view?usp=sharing |
 | **Versionamento de Dados e Modelos (DVC / DagsHub)** | https://dagshub.com/lucasrian030/libras_cm_classifier |
 
 > **Nota (Render Free Tier):** o servidor hiberna após 15 minutos de inatividade e leva ~30–50 segundos para acordar na primeira requisição.
@@ -86,15 +87,19 @@ projeto_final_ESI/
 # 1. Instalar dependências
 poetry install
 
-# 2. Baixar dataset e binários do modelo (DVC / DagsHub)
+# 2. Autenticar no DVC Remote (DagsHub — qualquer conta DagsHub funciona, pois o repo é público)
+poetry run dvc remote modify origin --local user <seu-usuario-dagshub>
+poetry run dvc remote modify origin --local password <seu-token-dagshub>
+
+# 3. Baixar dataset e binários do modelo (DVC / DagsHub)
 poetry run dvc pull
 
-# 3. Reproduzir todo o pipeline (preprocess -> split -> experiments -> train -> evaluate)
+# 4. Reproduzir todo o pipeline (preprocess -> split -> experiments -> train -> evaluate)
 poetry run dvc repro
 
-# 4. Subir a API + Aplicação Web localmente (http://127.0.0.1:8000)
+# 5. Subir a API + Aplicação Web localmente (http://127.0.0.1:8000)
 poetry run uvicorn src.service.app:app --reload
 
-# 5. Executar testes automatizados
+# 6. Executar testes automatizados
 poetry run pytest -v
 ```

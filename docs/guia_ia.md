@@ -92,5 +92,6 @@ Cinco classes atingiram **F1 = 100%** no teste (`CM_14`, `CM_15`, `CM_35`, `CM_3
 ## 5. Acesso ao Código, Dataset e Demonstração
 
 - **Código-fonte (GitHub):** https://github.com/lucasrian030/libras_cm_classifier
-- **Dataset versionado (DVC / DagsHub):** https://dagshub.com/lucasrian030/libras_cm_classifier (via `poetry run dvc pull` ou download direto em `data/raw/landmarks_raw.parquet`)
+- **Dataset em CSV (Google Drive — acesso direto):** https://drive.google.com/file/d/1ENJ04IklOtzSxO4XZwAi090SxDVsMLdJ/view?usp=sharing
+- **Dataset e modelos versionados (DVC / DagsHub):** https://dagshub.com/lucasrian030/libras_cm_classifier
 - **Aplicação Web ao Vivo:** https://libras-cm-classifier.onrender.com/
