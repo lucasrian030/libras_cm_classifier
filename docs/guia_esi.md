@@ -1,28 +1,11 @@
-# Guia de Avaliação — Engenharia de Sistemas Inteligentes (ESI — CK0444)
+# Guia de Avaliação — Engenharia de Sistemas Inteligentes
 
-Documento dedicado à disciplina de **Engenharia de Sistemas Inteligentes (CK0444)** — Prof. Lincoln S. Rocha (UFC, 2026.2).
-
----
-
-## Equipe (ESI)
+## Equipe
 
 | Integrante | Contribuições Principais |
 |---|---|
 | **Lucas Rian de Sousa Pereira** | Pipeline de dados, pipeline de modelos, API FastAPI, DVC/DagsHub e deploy Docker/Render |
 | **Naiely da Silva Pinto** | Coleta e validação do dataset, documentação do recorte, testes e apresentação |
-
----
-
-## Links da Demonstração e Artefatos
-
-- **Aplicação Web em Produção (consumindo a API ao vivo):** https://libras-cm-classifier.onrender.com/
-- **Documentação Interativa da API (Swagger / OpenAPI):** https://libras-cm-classifier.onrender.com/docs
-- **Health Check:** https://libras-cm-classifier.onrender.com/health
-- **Web App Coletor de Dados (GitHub Pages):** https://lucasrian030.github.io/libras_cm_classifier/
-- **Repositório de Código (GitHub):** https://github.com/lucasrian030/libras_cm_classifier
-- **Versionamento de Dados e Binários (DVC / DagsHub):** https://dagshub.com/lucasrian030/libras_cm_classifier
-
-> **Aviso (Render Free Tier):** o container hiberna após 15 min de inatividade e leva ~30–50s para acordar na primeira requisição.
 
 ---
 

@@ -1,10 +1,6 @@
-# Guia de Avaliação — Inteligência Artificial (IA)
+# Guia de Avaliação — Inteligência Artificial
 
-Documento dedicado à disciplina de **Inteligência Artificial** — *Do problema ao modelo, com dados próprios* (UFC, 2026.2).
-
----
-
-## Equipe (IA)
+## Equipe
 
 | Integrante | Contribuições Principais |
 |---|---|
@@ -19,8 +15,8 @@ Documento dedicado à disciplina de **Inteligência Artificial** — *Do problem
 
 - **Aplicação:** classificação multiclasse de **12 Configurações de Mãos (CMs) não-alfabéticas em Libras** a partir de 21 landmarks 3D da mão extraídos via *MediaPipe*.
 - **Relevância:** apoia ferramentas educacionais de ensino de Libras, jogos interativos e sistemas de acessibilidade, indo além do alfabeto manual.
-- **Inexistência de dataset público equivalente:** bases públicas no Kaggle, UCI e Hugging Face focam quase exclusivamente na datilologia estática (alfabeto A–Z, sobretudo ASL). Nosso recorte seleciona **12 CMs fonológicas não-alfabéticas** baseadas em *Ferraz (2019)* / *Felipe & Monteiro (2001)*, incluindo **pares mínimos geométricos** intencionais (`CM_14`/`CM_15`/`CM_18`, `CM_27`/`CM_28`, `CM_36`/`CM_37`, `CM_46`/`CM_63`/`CM_64`).
-- **Métricas de sucesso:** **F1-Score Macro** (métrica principal de otimização) e **Acurácia**.
+- **Inexistência de dataset público equivalente:** bases públicas no Kaggle, UCI e Hugging Face focam quase exclusivamente na datilologia estática (alfabeto A–Z, sobretudo ASL). Nosso recorte seleciona **12 CMs fonológicas não-alfabéticas** baseadas em [*Ferraz, 2019*](https://clubedelibras.ufc.br/wp-content/uploads/2023/03/dic-maos-libras.pdf), incluindo **pares mínimos geométricos** intencionais (`CM_14`/`CM_15`/`CM_18`, `CM_27`/`CM_28`, `CM_36`/`CM_37`, `CM_46`/`CM_63`/`CM_64`).
+- **Métricas de avaliação:** **F1-Score Macro** (métrica de otimização) e **Acurácia**.
 - **Documentação completa do recorte:** [`docs/dataset_rationale.md`](dataset_rationale.md).
 
 ---
@@ -28,7 +24,7 @@ Documento dedicado à disciplina de **Inteligência Artificial** — *Do problem
 ## 2. Construção do Dataset, Pré-processamento e Ética (LGPD)
 
 - **Coleta e rotulagem guiada:** aplicação web própria ([`collector_app/`](../collector_app/), no ar em https://lucasrian030.github.io/libras_cm_classifier/) executando *MediaPipe Hand Landmarker* no navegador. Cada voluntário realiza 5 rodadas × 5 amostras por classe (25 amostras/CM), com pausa entre rodadas para remontar a mão e variar levemente o ângulo.
-- **Volume e balanceamento:** **2.700 amostras válidas** coletadas de **9 voluntários distintos** (**225 amostras por classe**, 0,00% de descarte — bem acima do mínimo sugerido de 1.000 amostras).
+- **Volume e balanceamento:** **2.700 amostras válidas** coletadas de **9 voluntários distintos** (**225 amostras por classe**, 0,00% de descarte).
 - **Ética e privacidade (LGPD):** nenhuma imagem, vídeo ou rosto é armazenado ou enviado pela rede. Apenas vetores numéricos de landmarks e um `person_id` aleatório anônimo são persistidos mediante consentimento livre e esclarecido.
 - **Pré-processamento puramente geométrico ([`src/data_pipeline/preprocess.py`](../src/data_pipeline/preprocess.py)):**
   1. Correção de razão de aspecto (`aspect_ratio`) da câmera;
@@ -37,8 +33,8 @@ Documento dedicado à disciplina de **Inteligência Artificial** — *Do problem
   4. Normalização de escala pela distância euclidiana 3D entre o pulso (marco `0`) e a base do dedo médio (marco `9`).
   - *Sem `StandardScaler`:* preservamos a geometria 3D real da mão sem distorcer variâncias de micro e macromovimentos.
 - **Divisão sem vazamento ([`src/data_pipeline/split.py`](../src/data_pipeline/split.py)):**
-  - **Desenvolvimento (`train_val`, 7 voluntários / 2.100 amostras):** usado em **LOSO (7 folds)** para seleção de hiperparâmetros e, em seguida, dividido em **6 voluntários de treino (1.800)** + **1 voluntário de validação (300)** para o treino final com *early stopping*.
-  - **Teste independente (`test`, 2 voluntários inéditos / 600 amostras):** `P_117f6c97` e `P_5c65aabd`, isolados do início ao fim.
+  - **Treinamento (`train_val`, 7 voluntários / 2.100 amostras):** usado em **LOSO (7 folds)** para seleção de hiperparâmetros e, em seguida, dividido em **6 voluntários de treino (1.800)** + **1 voluntário de validação (300)** para o treino final com *early stopping*.
+  - **Teste (`test`, 2 voluntários inéditos / 600 amostras):** `P_117f6c97` e `P_5c65aabd`, isolados do início ao fim.
 
 ---
 
@@ -86,12 +82,3 @@ Cinco classes atingiram **F1 = 100%** no teste (`CM_14`, `CM_15`, `CM_35`, `CM_3
 - Expandir a base para mais voluntários, aumentando a diversidade anatômica e de ângulos.
 - Adicionar features explícitas de ângulos interdigitais e distâncias entre pontas dos dedos.
 - Aplicar suavização temporal (janela deslizante) para estabilizar predições em vídeo contínuo.
-
----
-
-## 5. Acesso ao Código, Dataset e Demonstração
-
-- **Código-fonte (GitHub):** https://github.com/lucasrian030/libras_cm_classifier
-- **Dataset em CSV (Google Drive — acesso direto):** https://drive.google.com/file/d/1ENJ04IklOtzSxO4XZwAi090SxDVsMLdJ/view?usp=sharing
-- **Dataset e modelos versionados (DVC / DagsHub):** https://dagshub.com/lucasrian030/libras_cm_classifier
-- **Aplicação Web ao Vivo:** https://libras-cm-classifier.onrender.com/

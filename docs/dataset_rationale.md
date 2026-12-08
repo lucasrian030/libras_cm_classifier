@@ -4,13 +4,13 @@ Documento de apoio para a arguição de **ESI** e a apresentação de **IA**.
 
 ## 1. Problema e Originalidade do Dataset
 - **Aplicação**: Classificação de **12 Configurações de Mãos (CMs) não-alfabéticas em Libras** utilizando coordenadas de landmarks (21 pontos 3D da mão) em uma rede MLP.
-- **Referência linguística**: Inventário oficial de 64 CMs de **Felipe & Monteiro (2001)**, sistematizado no *Dicionário de Configurações das Mãos em Libras* (**Ferraz, 2019**, Editora UFRB).
+- **Referência linguística**: [*Ferraz, 2019*](https://clubedelibras.ufc.br/wp-content/uploads/2023/03/dic-maos-libras.pdf)
 - **Verificação de inexistência de dataset público equivalente**: Datasets públicos disponíveis no Kaggle/GitHub/UCI concentram-se no alfabeto manual (datilologia A–Z, sobretudo ASL ou subconjuntos estáticos do alfabeto em Libras). Nosso recorte **exclui deliberadamente CMs puramente alfabéticas e numéricas**, focando em CMs fonológicas produtivas de Libras que não possuem base pública equivalente em landmarks 3D.
 
 ## 2. Racional do Recorte das 12 Classes (ESI + IA)
 Critérios objetivos adotados para selecionar as 12 CMs:
 1. **Exclusão de datilologia/numerais puros** (originalidade do dataset — requisito IA).
-2. **Alta produtividade lexical** no dicionário de Ferraz (2019) (CMs presentes em grande volume de sinais cotidianos).
+2. **Alta produtividade lexical** no dicionário de [*Ferraz, 2019*](https://clubedelibras.ufc.br/wp-content/uploads/2023/03/dic-maos-libras.pdf).
 3. **Presença de pares mínimos geométricos** para enriquecer a matriz de confusão e a análise crítica de erros:
    - `CM_14` vs. `CM_15` vs. `CM_18` (extensão/flexão do indicador e destaque do polegar);
    - `CM_27` vs. `CM_28` (indicador e médio unidos vs. afastados em "V", com polegar destacado);
@@ -39,7 +39,6 @@ Critérios objetivos adotados para selecionar as 12 CMs:
   1. **Moldura central segura**: exige todos os 21 landmarks dentro da região central do quadro (margens de 10% horizontal e 8% vertical) e tamanho mínimo da palma (`scale2d >= 0.08`), evitando distorção de lente nas bordas e mãos muito distantes.
   2. **Mini-ciclos de "montar e desmontar" com giros suaves**: 5 rodadas de 5 amostras (= 25 amostras por classe, intervalo de 0,5s) com pausa de 2s entre rodadas instruindo o voluntário a relaxar a mão, refazer a CM e variar levemente a orientação do punho (~15° a 30°). Evita frames quase idênticos e reduz overfitting.
   3. **Guarda de profundidade no eixo $z$**: pausa automaticamente a captura quando $|z_9 - z_0| / \text{scale} > 0.65$, prevenindo giros extremos que ocultam dedos e introduzem ruído na componente $z$ estimada pelo MediaPipe (o que distorceria a normalização por `scale`).
-- **Período de coleta**: Novembro–Dezembro de 2026 (Semestre 2026.2).
 - **Participantes e rotulagem**: 9 voluntários distintos identificados apenas por `person_id` anônimo; a rotulagem é atribuída automaticamente pela etapa guiada no coletor web (`collector_app/`) com imagem de referência, descrição e dica de execução para cada CM, e auditada posteriormente via `src/data_pipeline/audit.py`.
 - **Classes selecionadas e volume**: 12 CMs não-alfabéticas × 225 amostras por classe = **2.700 amostras válidas** (0,00% de descarte no pré-processamento), superando com folga o mínimo de 1.000 amostras exigido em IA.
 
@@ -55,7 +54,7 @@ Critérios objetivos adotados para selecionar as 12 CMs:
 - **Data Augmentation geométrico (avaliado apenas no treino)**: espelhamento horizontal e pequenas rotações/cisalhamento 3D no espaço de landmarks (`src/model_pipeline/augmentation.py`).
 
 ## 5. Divisão dos Dados (Prevenção de Vazamento)
-- **Estratégia**: divisão agrupada estritamente por `person_id` (`src/data_pipeline/split.py`): 6 voluntários para treino (1.800 amostras), 1 voluntário para validação (300 amostras) e 2 voluntários inéditos para teste independente (600 amostras), além de validação cruzada **Leave-One-Subject-Out (LOSO, 7 folds)** no tuning de hiperparâmetros.
+Divisão agrupada estritamente por `person_id` (`src/data_pipeline/split.py`), isolando primeiro **2 voluntários inéditos** para o conjunto de teste independente (600 amostras). Sobre os **7 voluntários restantes** (2.100 amostras de desenvolvimento), aplica-se validação cruzada **Leave-One-Subject-Out (LOSO, 7 folds)** na seleção de hiperparâmetros e, em seguida, uma divisão fixa de **6 voluntários para treino** (1.800 amostras) e **1 voluntário para validação** (300 amostras) no treinamento do modelo final com *early stopping*.
 
 ## 6. Ética e Privacidade (LGPD)
 - Nenhuma imagem de rosto ou dado pessoal identificável é salvo ou transmitido — o MediaPipe roda no navegador do voluntário e apenas vetores numéricos de landmarks com identificadores anônimos (`person_id`) são enviados ao Supabase (com RLS restringindo a chave pública apenas a `INSERT`).

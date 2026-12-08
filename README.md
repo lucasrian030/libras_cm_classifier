@@ -1,21 +1,21 @@
 # Classificação de Configurações de Mãos em Libras com Landmarks 3D e MLP
 
-Sistema ponta a ponta para reconhecimento em tempo real de **12 Configurações de Mãos (CMs) não-alfabéticas em Libras** a partir de **21 landmarks 3D da mão** (MediaPipe) e uma rede neural **MLP** (PyTorch), desenvolvido na Universidade Federal do Ceará (UFC — Semestre 2026.2).
+Sistema ponta a ponta para reconhecimento em tempo real de **12 Configurações de Mãos (CMs) não-alfabéticas em Libras** a partir de **21 landmarks 3D da mão** (MediaPipe) e uma rede neural **MLP** (PyTorch), desenvolvido na Universidade Federal do Ceará.
 
 ---
 
 ## Documentação Específica por Disciplina
 
-Este repositório unifica o projeto das duas disciplinas. Escolha o guia correspondente para acessar rapidamente os requisitos, métricas, links e equipe de cada cadeira:
+Este repositório unifica o projeto de duas disciplinas. Escolha o guia correspondente para acessar os requisitos e informações relevantes de cada uma:
 
-- **[Guia de Avaliação — Engenharia de Sistemas Inteligentes (ESI — CK0444)](docs/guia_esi.md)**  
+- **[Guia de Avaliação — Engenharia de Sistemas Inteligentes (ESI)](docs/guia_esi.md)**  
   *Foco:* arquitetura dos 3 módulos (Pipeline de Dados, Pipeline de Modelos e Módulo de Serviço), racional de recorte, Git + DVC/DagsHub, Poetry, testes automatizados, API FastAPI, Docker e deploy em nuvem.
 - **[Guia de Avaliação — Inteligência Artificial (IA)](docs/guia_ia.md)**  
   *Foco:* originalidade do dataset próprio, coleta ética (LGPD), pré-processamento geométrico, divisão sem vazamento (LOSO + teste inédito), arquitetura MLP, curvas, matriz de confusão e análise crítica de erros.
 
 ---
 
-## Links Rápidos (Aplicações no Ar e Artefatos)
+## Links Rápidos
 
 | Recurso | Link |
 |---|---|
@@ -28,21 +28,6 @@ Este repositório unifica o projeto das duas disciplinas. Escolha o guia corresp
 | **Versionamento de Dados e Modelos (DVC / DagsHub)** | https://dagshub.com/lucasrian030/libras_cm_classifier |
 
 > **Nota (Render Free Tier):** o servidor hiberna após 15 minutos de inatividade e leva ~30–50 segundos para acordar na primeira requisição.
-
----
-
-## Visão Geral e Resultados Principais
-
-- **Dataset próprio (LGPD):** **2.700 amostras válidas** (225/classe, 0% descarte) coletadas de **9 voluntários distintos** via coletor web com MediaPipe rodando 100% no navegador (sem armazenar imagens ou rostos).
-- **Split sem vazamento (`person_id`):** 7 voluntários em desenvolvimento (2.100 amostras — usados em **LOSO 7 folds** para seleção de hiperparâmetros e depois em **6 treino / 1 validação** para o treino final com *early stopping*) e **2 voluntários inéditos** isolados para teste (600 amostras).
-- **Modelo campeão:** `HandshapeMLP [128, 64]`, `BatchNorm1d`, `ReLU`, `dropout = 0.30`, `AdamW` (`lr = 1e-3`), **63 features geométricas sem PCA**.
-
-| Avaliação | Acurácia | F1-Score Macro | Detalhes |
-|---|---:|---:|---|
-| **Validação Cruzada LOSO (7 folds)** | 88,76% | 88,53% ± 9,73% | 24 configs em [`experiments_loso.csv`](reports/metrics/experiments_loso.csv) |
-| **Teste Independente (2 voluntários inéditos)** | **92,17%** | **91,95%** | 47 erros / 600 em [`test_metrics.json`](reports/metrics/test_metrics.json) |
-
-![Matriz de Confusão no Conjunto de Teste](reports/figures/confusion_matrix.png)
 
 ---
 

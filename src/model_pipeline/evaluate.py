@@ -50,23 +50,29 @@ def load_trained_artifacts(artifacts_dir: Path) -> tuple[HandshapeMLP, dict, obj
     return model, preprocessor, label_encoder
 
 
+def _short_cm_label(cls: str) -> str:
+    """Converte 'CM_07' -> '07' para rotulos limpos e horizontais nos eixos."""
+    return cls.removeprefix("CM_")
+
+
 def plot_confusion_matrix(
     cm: np.ndarray, class_names: list[str], output_path: Path
 ) -> None:
+    short_labels = [_short_cm_label(cls) for cls in class_names]
     fig, ax = plt.subplots(figsize=(max(7, len(class_names) * 0.75), max(6, len(class_names) * 0.65)))
     sns.heatmap(
         cm,
         annot=True,
         fmt="d",
         cmap="Blues",
-        xticklabels=class_names,
-        yticklabels=class_names,
+        xticklabels=short_labels,
+        yticklabels=short_labels,
         ax=ax,
     )
     ax.set_title("Matriz de Confusão — Conjunto de Teste Independente")
-    ax.set_xlabel("Classe Predita")
-    ax.set_ylabel("Classe Real")
-    plt.xticks(rotation=35, ha="right")
+    ax.set_xlabel("Configuração de Mão Predita")
+    ax.set_ylabel("Configuração de Mão Real")
+    plt.xticks(rotation=0, ha="center")
     plt.yticks(rotation=0)
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -77,14 +83,16 @@ def plot_confusion_matrix(
 def plot_per_class_f1(report: dict, class_names: list[str], output_path: Path) -> None:
     f1_vals = [report[cls]["f1-score"] for cls in class_names if cls in report]
     labels = [cls for cls in class_names if cls in report]
+    short_labels = [_short_cm_label(cls) for cls in labels]
 
     fig, ax = plt.subplots(figsize=(max(8, len(labels) * 0.7), 4.5))
-    bars = ax.bar(labels, f1_vals, color="#3b82f6")
+    bars = ax.bar(short_labels, f1_vals, color="#3b82f6")
     ax.set_ylim(0.0, 1.08)
+    ax.set_xlabel("Configuração de Mão")
     ax.set_ylabel("F1-Score")
     ax.set_title("F1-Score por Configuração de Mão (Teste)")
     ax.grid(axis="y", alpha=0.25)
-    plt.xticks(rotation=35, ha="right")
+    plt.xticks(rotation=0, ha="center")
 
     for bar, val in zip(bars, f1_vals):
         ax.text(

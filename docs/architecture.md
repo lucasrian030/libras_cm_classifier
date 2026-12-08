@@ -1,4 +1,4 @@
-# Arquitetura do Sistema (ESI + IA)
+# Arquitetura do Sistema
 
 O sistema é dividido nos três módulos exigidos pela disciplina de **Engenharia de Sistemas Inteligentes**, versionados com **Git** (código) e **DVC** (dados, pipeline e artefatos de modelo):
 

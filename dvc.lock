@@ -226,18 +226,18 @@ stages:
       size: 298
     - path: src/model_pipeline/evaluate.py
       hash: md5
-      md5: 0d9b8a9faec228fbcc9c0f9472e3faeb
-      size: 7374
+      md5: 7648b0732430f913e559d926a655b8c2
+      size: 7738
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: e46f552537d97172250ca1d93fa34fd8
-      size: 86375
+      md5: 66d76163ec5f18f1ab6b4f5457c798ef
+      size: 106979
     - path: reports/figures/per_class_f1.png
       hash: md5
-      md5: e7d44d8ab292f98849e0d928e65d772d
-      size: 40762
+      md5: a92d8af89b0acd1fd59c975e8a65215f
+      size: 37929
     - path: reports/metrics/test_metrics.json
       hash: md5
-      md5: 3e36066acbc71f080de9e0c78d89b082
-      size: 1679
+      md5: 38223a0e5342d0c4f50f57e85fdd8fa4
+      size: 1772
