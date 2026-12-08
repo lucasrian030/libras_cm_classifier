@@ -46,7 +46,9 @@ models/artifacts/*
 # Variaveis de ambiente locais
 .env
 
-# Enunciados e referencias locais das disciplinas
+# Enunciados, rascunhos de slides e modelos locais de captura
 Instruções/
 appendix/
+slides/
+models/*.task
 

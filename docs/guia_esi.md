@@ -66,6 +66,6 @@ Serviço REST que encapsula o binário treinado e expõe demonstração prática
 | **Versionamento de Código** | Git + GitHub (`main`) |
 | **Versionamento de Dados e Modelos** | DVC ([`dvc.yaml`](../dvc.yaml), [`dvc.lock`](../dvc.lock), `data/raw/landmarks_raw.parquet.dvc`) com remote no DagsHub ([`.dvc/config`](../.dvc/config)) |
 | **Gestão de Dependências** | Poetry ([`pyproject.toml`](../pyproject.toml) + [`poetry.lock`](../poetry.lock)) |
-| **Testes Automatizados** | 11 testes em `pytest` ([`tests/`](../tests/)) cobrindo normalização geométrica, split sem vazamento e endpoints da API |
+| **Testes Automatizados** | 12 testes em `pytest` ([`tests/`](../tests/)) cobrindo normalização geométrica, split sem vazamento e endpoints da API |
 | **Deploy Containerizado (CI/CD)** | [`Dockerfile`](../Dockerfile) (PyTorch CPU-only enxuto), [`render.yaml`](../render.yaml) e [`scripts/start_service.py`](../scripts/start_service.py) (baixa os 3 artefatos via `dvc pull` no boot) |
 | **Visão Arquitetural** | [`docs/architecture.md`](architecture.md) |
